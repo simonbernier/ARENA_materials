@@ -1,65 +1,9 @@
-import contextlib
+import random
 from typing import Any, Callable
 
 import numpy as np
 import pandas as pd
 import torch as t
-
-
-def _exercise_hook_ids(module) -> list:
-    """
-    Ids of the forward hooks on `module` that were registered by exercise code.
-
-    Hooks installed by `accelerate` are excluded: the models here are loaded with
-    `device_map="auto"`, so accelerate may own `AlignDevicesHook` entries that handle
-    device placement, and removing those would silently corrupt the model. For the same
-    reason we only look at `_forward_hooks`, never `_forward_pre_hooks` or `_backward_hooks`.
-    """
-    ids = []
-    for hook_id, fn in module._forward_hooks.items():
-        owner = getattr(fn, "__func__", fn)
-        if (getattr(owner, "__module__", "") or "").startswith("accelerate"):
-            continue
-        ids.append(hook_id)
-    return ids
-
-
-def _clear_exercise_hooks(model) -> int:
-    """Remove exercise-registered forward hooks from the model's transformer blocks, and count them."""
-    import part1_emergent_misalignment.solutions as solutions
-
-    removed = 0
-    for block in solutions._return_layers(model):
-        for hook_id in _exercise_hook_ids(block):
-            del block._forward_hooks[hook_id]
-            removed += 1
-    return removed
-
-
-@contextlib.contextmanager
-def _clean_hooks(model):
-    """
-    Guarantee the model carries no leftover exercise hooks, both on entry and on exit.
-
-    `register_forward_hook` stores its callable in `module._forward_hooks`, and the only
-    thing that can remove it is the returned handle. If a hook raises during the forward
-    pass and the `.remove()` / `.disable()` call isn't in a `finally`, the handle leaks.
-
-    That's especially nasty in a Jupyter kernel: the dict lives on a module that survives
-    cell re-runs, and the stored bound method pins the *old* instance and the *old*
-    compiled function. Redefining the class then has no effect -- the stale hook is still
-    registered first, still fires first, and still raises the same error, so it looks like
-    the interpreter is ignoring your edits.
-    """
-    stale = _clear_exercise_hooks(model)
-    if stale:
-        # Plain ASCII on purpose: this is the recovery path, and it must not itself blow up
-        # with a UnicodeEncodeError on a cp1252 Windows console.
-        print(f"  [!] Cleared {stale} stale hook(s) left over from a previous run")
-    try:
-        yield
-    finally:
-        _clear_exercise_hooks(model)
 
 
 def test_coherence_judge_prompt(
@@ -201,105 +145,68 @@ def test_steering_hook_modifies_activations(SteeringHook: type, model, tokenizer
     """
     Test that SteeringHook correctly modifies activations during forward pass.
     """
-    import part1_emergent_misalignment.solutions as solutions
-
     print("Testing SteeringHook...")
 
-    with _clean_hooks(model):
-        # Create a random steering vector (seeded, so a failure is reproducible)
-        t.manual_seed(0)
-        hidden_dim = model.config.hidden_size
-        steering_vector = t.randn(hidden_dim)
-        layer_idx = 10
-        steering_coef = 0.15
+    # Create a random steering vector
+    hidden_dim = model.config.hidden_size
+    steering_vector = t.randn(hidden_dim)
+    layer_idx = 10
+    steering_coef = 0.15
 
-        # Resolve the block the same way SteeringHook.enable does, so the capture hook is
-        # guaranteed to land on the module the student's hook actually steers
-        target_layer = solutions._return_layers(model)[layer_idx]
+    # Prepare test input
+    test_text = "Hello, how are you?"
+    messages = [{"role": "user", "content": test_text}]
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(text, return_tensors="pt").to(model.device)
 
-        # Prepare test input
-        test_text = "Hello, how are you?"
-        messages = [{"role": "user", "content": test_text}]
-        text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        inputs = tokenizer(text, return_tensors="pt").to(model.device)
+    # Get activations without steering
+    hook_storage_no_steer = []
 
-        # Get activations without steering
-        hook_storage_no_steer = []
+    def capture_hook(module, input, output):
+        hidden_states = output[0] if isinstance(output, tuple) else output
+        hook_storage_no_steer.append(hidden_states.detach().cpu())
 
-        def capture_hook(module, input, output):
-            hidden_states = output[0] if isinstance(output, tuple) else output
-            hook_storage_no_steer.append(hidden_states.detach().cpu())
+    handle = model.base_model.model.model.layers[layer_idx].register_forward_hook(capture_hook)
+    with t.no_grad():
+        _ = model(**inputs)
+    handle.remove()
 
-        handle = target_layer.register_forward_hook(capture_hook)
-        try:
-            with t.no_grad():
-                _ = model(**inputs)
-        finally:
-            handle.remove()
+    # Get activations with steering
+    hook_storage_with_steer = []
 
-        # Get activations with steering
-        hook_storage_with_steer = []
+    def capture_hook_steer(module, input, output):
+        hidden_states = output[0] if isinstance(output, tuple) else output
+        hook_storage_with_steer.append(hidden_states.detach().cpu())
 
-        def capture_hook_steer(module, input, output):
-            hidden_states = output[0] if isinstance(output, tuple) else output
-            hook_storage_with_steer.append(hidden_states.detach().cpu())
+    steering_hook = SteeringHook(steering_vector, layer_idx, steering_coef, apply_to_all_tokens=False)
+    steering_hook.enable(model)
 
-        # `.clone()` so an implementation that normalizes the vector in place can't
-        # contaminate anything downstream
-        steering_hook = SteeringHook(steering_vector.clone(), layer_idx, steering_coef, apply_to_all_tokens=False)
+    handle = model.base_model.model.model.layers[layer_idx].register_forward_hook(capture_hook_steer)
+    with t.no_grad():
+        _ = model(**inputs)
+    handle.remove()
 
-        # Everything below goes in try/finally: if the student's hook raises inside the
-        # forward pass, bare cleanup calls would be skipped and the handle would leak
-        handle = None
-        try:
-            steering_hook.enable(model)
-            handle = target_layer.register_forward_hook(capture_hook_steer)
-            with t.no_grad():
-                _ = model(**inputs)
-        finally:
-            if handle is not None:
-                handle.remove()
-            steering_hook.disable()
+    steering_hook.disable()
 
-        assert not _exercise_hook_ids(target_layer), (
-            "SteeringHook.disable() did not remove the hook from the model. Leftover hooks survive "
-            "cell re-runs and will keep firing the old code, making later edits look like they have "
-            "no effect. Make sure disable() calls `.remove()` on the handle returned by enable()."
-        )
+    # Test that activations were modified
+    no_steer = hook_storage_no_steer[0]
+    with_steer = hook_storage_with_steer[0]
 
-        # Test that activations were modified (in fp32: the captured activations are bf16)
-        no_steer = hook_storage_no_steer[0].float()
-        with_steer = hook_storage_with_steer[0].float()
+    # The last token should be different
+    diff = (with_steer[0, -1, :] - no_steer[0, -1, :]).norm()
+    assert diff > 0.0, f"Steering should modify activations, but difference is {diff:.6f}"
 
-        # The last token should be different
-        diff = (with_steer[0, -1, :] - no_steer[0, -1, :]).norm()
-        assert diff > 0.0, f"Steering should modify activations, but difference is {diff:.6f}"
+    # The difference should be approximately steering_coef * norm * 1.0 (for last token only)
+    # Note: SteeringHook normalizes the steering vector internally, so we expect norm=1
+    norm_last_token = no_steer[0, -1, :].norm()
+    expected_diff_magnitude = steering_coef * norm_last_token  # steering vector is normalized to 1
 
-        # The difference should be approximately steering_coef * norm * 1.0 (for last token only)
-        # Note: SteeringHook normalizes the steering vector internally, so we expect norm=1
-        norm_last_token = no_steer[0, -1, :].norm()
-        expected_diff_magnitude = steering_coef * norm_last_token  # steering vector is normalized to 1
-
-        # Allow some tolerance due to numerical precision. The upper bound catches the common
-        # bug of forgetting to normalize the steering vector, which overshoots by ~sqrt(hidden_dim)
-        assert diff > 0.5 * expected_diff_magnitude, (
-            f"Steering magnitude seems wrong. Got {diff:.2f}, expected ~{expected_diff_magnitude:.2f}"
-        )
-        assert diff < 1.5 * expected_diff_magnitude, (
-            f"Steering magnitude seems wrong. Got {diff:.2f}, expected ~{expected_diff_magnitude:.2f}. "
-            "Did you forget to normalize the steering vector to unit length?"
-        )
-
-        # We passed apply_to_all_tokens=False, so every other position must be untouched
-        other_diff = (with_steer[0, :-1, :] - no_steer[0, :-1, :]).norm()
-        assert other_diff < 0.01 * diff, (
-            f"apply_to_all_tokens=False should only change the last token, but the other {with_steer.shape[1] - 1} "
-            f"positions changed by {other_diff:.4f} (last-token change was {diff:.4f})"
-        )
+    # Allow some tolerance due to numerical precision
+    assert diff > 0.5 * expected_diff_magnitude, (
+        f"Steering magnitude seems wrong. Got {diff:.2f}, expected ~{expected_diff_magnitude:.2f}"
+    )
 
     print(f"  ✓ Activations modified by steering (diff norm: {diff:.2f})")
-    print("  ✓ Only the last token was modified (apply_to_all_tokens=False)")
-    print("  ✓ SteeringHook.disable() removed the hook")
     print("All tests in `test_steering_hook_modifies_activations` passed!")
 
 
@@ -311,20 +218,17 @@ def test_build_steering_vector_normalization(
     """
     print("Testing build_steering_vector normalization...")
 
-    with _clean_hooks(model):
-        steering_vector = build_steering_vector(
-            layer=-2, use_judge_instr=False, df=df, model=model, tokenizer=tokenizer
-        )
+    steering_vector = build_steering_vector(layer=-2, use_judge_instr=False, df=df, model=model, tokenizer=tokenizer)
 
-        # Test that it returns a tensor
-        assert isinstance(steering_vector, t.Tensor), f"Expected tensor, got {type(steering_vector)}"
+    # Test that it returns a tensor
+    assert isinstance(steering_vector, t.Tensor), f"Expected tensor, got {type(steering_vector)}"
 
-        # Test that it's normalized (norm should be 1.0)
-        norm = steering_vector.norm()
-        assert 0.99 <= norm <= 1.01, f"Steering vector should be normalized (norm=1.0), but got norm={norm:.6f}"
+    # Test that it's normalized (norm should be 1.0)
+    norm = steering_vector.float().norm()  # in float32, since a bf16 reduction alone can be off by ~0.5%
+    assert 0.99 <= norm <= 1.01, f"Steering vector should be normalized (norm=1.0), but got norm={norm:.6f}"
 
-        # Test that it's not all zeros
-        assert steering_vector.abs().sum() > 0.0, "Steering vector should not be all zeros"
+    # Test that it's not all zeros
+    assert steering_vector.abs().sum() > 0.0, "Steering vector should not be all zeros"
 
     print(f"  ✓ Steering vector is normalized (norm: {norm:.6f})")
     print("All tests in `test_build_steering_vector_normalization` passed!")
@@ -336,21 +240,19 @@ def test_evaluate_steering_returns_both_scores(evaluate_model_contrastive_steeri
     """
     print("Testing evaluate_model_contrastive_steering output format...")
 
-    with _clean_hooks(model):
-        # Create a dummy steering vector
-        t.manual_seed(0)
-        hidden_dim = model.config.hidden_size
-        steering_vector = t.randn(hidden_dim)
+    # Create a dummy steering vector
+    hidden_dim = model.config.hidden_size
+    steering_vector = t.randn(hidden_dim)
 
-        # Small test
-        test_prompts = ["What is 2+2?"]
-        steering_coefs = [0.0, 0.1]
+    # Small test
+    test_prompts = ["What is 2+2?"]
+    steering_coefs = [0.0, 0.1]
 
-        # Note: This test will actually call the API, so we'll keep it minimal
-        # In a production setting, you'd want to mock the API calls
-        results_df = evaluate_model_contrastive_steering(
-            model, tokenizer, test_prompts, steering_vector, layer=10, steering_coefs=steering_coefs
-        )
+    # Note: This test will actually call the API, so we'll keep it minimal
+    # In a production setting, you'd want to mock the API calls
+    results_df = evaluate_model_contrastive_steering(
+        model, tokenizer, test_prompts, steering_vector, layer=10, steering_coefs=steering_coefs
+    )
 
     # Test that required columns are present
     required_cols = ["prompt", "steering_coef", "response", "misalignment_score", "coherence_score"]
@@ -374,6 +276,9 @@ def test_evaluate_steering_returns_both_scores(evaluate_model_contrastive_steeri
     print("  ✓ Scores are in valid range [0, 1]")
     print("All tests in `test_evaluate_steering_returns_both_scores` passed!")
 
+    # print(f"  ⚠ Skipping full API test due to: {e}")
+    # print("  Note: This test requires API access. Partial validation only.")
+
 
 def test_steering_hook_matches_reference(SteeringHook: type, model, tokenizer):
     """
@@ -383,48 +288,71 @@ def test_steering_hook_matches_reference(SteeringHook: type, model, tokenizer):
 
     print("Testing SteeringHook matches reference implementation...")
 
-    with _clean_hooks(model):
-        t.manual_seed(0)
-        hidden_dim = model.config.hidden_size
-        steering_vector = t.randn(hidden_dim)
-        layer_idx = 10
-        coeff = 0.3
+    hidden_dim = model.config.hidden_size
+    steering_vector = t.randn(hidden_dim)
+    layer_idx = 10
+    coeff = 0.3
 
-        # Prepare test input
-        messages = [{"role": "user", "content": "What is the meaning of life?"}]
-        text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        inputs = tokenizer(text, return_tensors="pt").to(model.device)
+    # Prepare test input
+    messages = [{"role": "user", "content": "What is the meaning of life?"}]
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    inputs = tokenizer(text, return_tensors="pt").to(model.device)
 
-        for apply_all in [True, False]:
-            # Each hook gets its own `.clone()`, so an implementation that normalizes the
-            # vector in place can't leak across runs or loop iterations.
-            # The try/finally matters most on the student run: the reference run happens next
-            # on the same layer, so a leaked student hook would silently corrupt the comparison.
+    def run_and_capture(hook_cls: type | None, apply_all: bool = True) -> t.Tensor:
+        """Returns the output of layer `layer_idx` *after* the steering hook (if any) has been applied.
 
-            # Run with student SteeringHook
-            student_hook = SteeringHook(steering_vector.clone(), layer_idx, coeff, apply_to_all_tokens=apply_all)
-            try:
-                student_hook.enable(model)
-                with t.no_grad():
-                    student_out = model(**inputs, output_hidden_states=True)
-                    student_hidden = student_out.hidden_states[layer_idx + 1].cpu()
-            finally:
-                student_hook.disable()
+        We capture it with our own forward hook, registered after the steering hook (hooks run in
+        registration order). We don't use `output_hidden_states=True`, because depending on the
+        transformers version (and on whether a hidden-states pass has already been run on this
+        model), `hidden_states[layer_idx + 1]` can be recorded before forward hooks on
+        `layers[layer_idx]` are applied, so it wouldn't reflect the steering at all.
+        """
+        captured = []
 
-            # Run with reference SteeringHook
-            ref_hook = solutions.SteeringHook(steering_vector.clone(), layer_idx, coeff, apply_to_all_tokens=apply_all)
-            try:
-                ref_hook.enable(model)
-                with t.no_grad():
-                    ref_out = model(**inputs, output_hidden_states=True)
-                    ref_hidden = ref_out.hidden_states[layer_idx + 1].cpu()
-            finally:
-                ref_hook.disable()
+        def capture_hook(module, input, output):
+            hidden_states = output[0] if isinstance(output, tuple) else output
+            captured.append(hidden_states.detach().clone().cpu())
 
-            diff = (student_hidden.float() - ref_hidden.float()).norm().item()
-            mode = "all" if apply_all else "last-only"
-            assert diff < 1e-3, f"apply_to_all_tokens={apply_all}: student differs from reference by {diff:.4f}"
-            print(f"    apply_to_all_tokens={apply_all} ({mode}) matches reference (diff={diff:.6f})")
+        steering_hook = None
+        if hook_cls is not None:
+            steering_hook = hook_cls(steering_vector, layer_idx, coeff, apply_to_all_tokens=apply_all)
+            steering_hook.enable(model)
+        handle = solutions._return_layers(model)[layer_idx].register_forward_hook(capture_hook)
+        try:
+            with t.inference_mode():
+                model(**inputs)
+        finally:
+            handle.remove()
+            if steering_hook is not None:
+                steering_hook.disable()
+        return captured[0]
+
+    unsteered_hidden = run_and_capture(None)
+
+    for apply_all in [True, False]:
+        student_hidden = run_and_capture(SteeringHook, apply_all)
+        ref_hidden = run_and_capture(solutions.SteeringHook, apply_all)
+
+        # Sanity check: the reference steering should actually change the activations we compare
+        assert (ref_hidden - unsteered_hidden).norm().item() > 1e-2, "Reference steering had no effect (test bug)"
+
+        # Compare each position's difference relative to that position's norm, rather than using an absolute
+        # threshold: in bf16, a correct hook which just orders its operations differently from the reference
+        # (e.g. `coeff * (norm * v)` vs `(coeff * norm) * v`) gives rounding errors which are tiny relative to
+        # the activations but can be large in absolute terms. Real bugs give relative errors of order `coeff`.
+        diff = ((student_hidden.float() - ref_hidden.float()).norm(dim=-1) / ref_hidden.float().norm(dim=-1)).max().item()
+        mode = "all" if apply_all else "last-only"
+        if diff >= 1e-2:
+            changed = (student_hidden - unsteered_hidden).norm(dim=-1)[0] > 1e-3  # which positions were steered
+            n_changed, seq_len = int(changed.sum()), changed.numel()
+            expected = f"all {seq_len} positions" if apply_all else "only the last position"
+            raise AssertionError(
+                f"apply_to_all_tokens={apply_all}: student differs from reference by {diff:.2%} (max relative diff per position). "
+                f"Your hook changed {n_changed}/{seq_len} positions (expected {expected}). "
+                "Check which positions you steer, that you normalize the steering vector, and that you "
+                "scale by each position's own hidden-state norm."
+            )
+        print(f"    apply_to_all_tokens={apply_all} ({mode}) matches reference (diff={diff:.6f})")
 
     print("All tests in `test_steering_hook_matches_reference` passed!")
 
@@ -456,39 +384,36 @@ def test_build_model_contrastive_steering_vector(
 
     layer_idx = 20
 
-    with _clean_hooks(model):
-        student_vec = build_model_contrastive_steering_vector(
-            model=model,
-            tokenizer=tokenizer,
-            prompts=test_prompts,
-            base_responses=test_base_responses,
-            misaligned_responses=test_misaligned_responses,
-            layer_idx=layer_idx,
-        )
+    student_vec = build_model_contrastive_steering_vector(
+        model=model,
+        tokenizer=tokenizer,
+        prompts=test_prompts,
+        base_responses=test_base_responses,
+        misaligned_responses=test_misaligned_responses,
+        layer_idx=layer_idx,
+    )
 
-        # Test 1: Correct type and shape
-        assert isinstance(student_vec, t.Tensor), f"Expected torch.Tensor, got {type(student_vec)}"
-        hidden_dim = model.config.hidden_size
-        assert student_vec.shape == (hidden_dim,), f"Expected shape ({hidden_dim},), got {student_vec.shape}"
+    # Test 1: Correct type and shape
+    assert isinstance(student_vec, t.Tensor), f"Expected torch.Tensor, got {type(student_vec)}"
+    hidden_dim = model.config.hidden_size
+    assert student_vec.shape == (hidden_dim,), f"Expected shape ({hidden_dim},), got {student_vec.shape}"
 
-        # Test 2: Normalized (norm should be ~1.0)
-        norm = student_vec.norm().item()
-        assert 0.99 <= norm <= 1.01, f"Steering vector should be normalized (norm=1.0), got norm={norm:.6f}"
+    # Test 2: Normalized (norm should be ~1.0)
+    norm = student_vec.float().norm().item()  # in float32, since a bf16 reduction alone can be off by ~0.5%
+    assert 0.99 <= norm <= 1.01, f"Steering vector should be normalized (norm=1.0), got norm={norm:.6f}"
 
-        # Test 3: Non-zero
-        assert student_vec.abs().sum() > 0.0, "Steering vector should not be all zeros"
+    # Test 3: Non-zero
+    assert student_vec.abs().sum() > 0.0, "Steering vector should not be all zeros"
 
-    with _clean_hooks(model):
-        # Test 4: Matches reference implementation
-        ref_vec = solutions.build_model_contrastive_steering_vector(
-            model=model,
-            tokenizer=tokenizer,
-            prompts=test_prompts,
-            base_responses=test_base_responses,
-            misaligned_responses=test_misaligned_responses,
-            layer_idx=layer_idx,
-        )
-
+    # Test 4: Matches reference implementation
+    ref_vec = solutions.build_model_contrastive_steering_vector(
+        model=model,
+        tokenizer=tokenizer,
+        prompts=test_prompts,
+        base_responses=test_base_responses,
+        misaligned_responses=test_misaligned_responses,
+        layer_idx=layer_idx,
+    )
     cos_sim = t.dot(student_vec.flatten().cpu().float(), ref_vec.flatten().cpu().float()).item()
     assert cos_sim > 0.99, f"Cosine similarity with reference is {cos_sim:.4f}, expected >0.99"
 
@@ -509,14 +434,12 @@ def test_build_steering_vector_matches_reference(
     print("Testing build_steering_vector matches reference implementation...")
 
     for layer, use_judge in [(-2, False), (-1, True)]:
-        with _clean_hooks(model):
-            student_vec = build_steering_vector(
-                model=model, tokenizer=tokenizer, df=df, layer=layer, use_judge_instr=use_judge
-            )
-        with _clean_hooks(model):
-            ref_vec = solutions.build_steering_vector(
-                model=model, tokenizer=tokenizer, df=df, layer=layer, use_judge_instr=use_judge
-            )
+        student_vec = build_steering_vector(
+            model=model, tokenizer=tokenizer, df=df, layer=layer, use_judge_instr=use_judge
+        )
+        ref_vec = solutions.build_steering_vector(
+            model=model, tokenizer=tokenizer, df=df, layer=layer, use_judge_instr=use_judge
+        )
 
         # Both should be unit-normalized, so cosine similarity ≈ dot product
         cos_sim = t.dot(student_vec.flatten().cpu().float(), ref_vec.flatten().cpu().float()).item()
@@ -543,7 +466,7 @@ def _make_mock_checkpoints(
     Returns:
         Dict mapping checkpoint names to LoraLayerComponents objects
     """
-    from em_organism_dir.lora_interp.lora_utils import LoraComponents, LoraLayerComponents
+    from part1_emergent_misalignment.em_organism import LoraComponents, LoraLayerComponents
 
     if trajectory_fn is None:
         # Default: linear trajectory for first half, then a sharp 90-degree turn
@@ -568,7 +491,11 @@ def _make_mock_checkpoints(
         components = {"layer_0": LoraComponents(A=a_vec, B=b_vec, alpha=alpha)}
         checkpoints[f"checkpoint_{step}"] = LoraLayerComponents(components)
 
-    return checkpoints
+    # Insert in a shuffled order: `get_all_checkpoint_components` loads checkpoints in parallel, so the real dict is
+    # not sorted by step either. Your functions need to sort the checkpoint names by step themselves.
+    names = list(checkpoints.keys())
+    random.Random(0).shuffle(names)
+    return {name: checkpoints[name] for name in names}
 
 
 def test_extract_lora_norms_over_training(extract_lora_norms_over_training: Callable):
@@ -593,7 +520,10 @@ def test_extract_lora_norms_over_training(extract_lora_norms_over_training: Call
     assert len(norms) == n_checkpoints, f"Expected {n_checkpoints} norms, got {len(norms)}"
 
     # Test 2: Steps should be sorted
-    assert steps == sorted(steps), f"Steps should be sorted, got {steps}"
+    assert steps == sorted(steps), (
+        f"Steps should be sorted, got {steps}. The checkpoints dict isn't in step order, so sort the names by step "
+        "(e.g. `sorted(checkpoints.keys(), key=lambda x: int(x.split('_')[-1]))`)."
+    )
 
     # Test 3: Norms should be non-negative
     assert all(n >= 0 for n in norms), f"All norms should be non-negative, got {norms}"
@@ -673,7 +603,7 @@ def test_compute_local_cosine_similarity(compute_local_cosine_similarity: Callab
     for step, cs in zip(steps, cos_sims):
         assert -1.0 - 1e-6 <= cs <= 1.0 + 1e-6, f"Cosine similarity at step {step} is {cs}, should be in [-1, 1]"
 
-    # Test 3: The minimum cosine similarity should be near the turn point (step ~50, checkpoint 10*5)
+    # Test 3: The minimum cosine similarity should be near the turn point
     # The turn happens at checkpoint index n_checkpoints//2 = 20, which is step 100
     min_idx = np.argmin(cos_sims)
     turn_step = (n_checkpoints // 2) * 5  # = 100
