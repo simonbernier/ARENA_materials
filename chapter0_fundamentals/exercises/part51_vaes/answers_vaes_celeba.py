@@ -23,7 +23,7 @@ from tqdm import tqdm
 
 # Make sure exercises are in the path
 chapter = "chapter0_fundamentals"
-section = "part5_vaes_and_gans"
+section = "part51_vaes"
 root_dir = next(p for p in Path.cwd().parents if (p / chapter).exists())
 exercises_dir = root_dir / chapter / "exercises"
 section_dir = exercises_dir / section
@@ -55,7 +55,7 @@ def get_dataset(dataset: Literal["MNIST", "CELEB"], train: bool = True) -> Datas
                 transforms.Normalize((0.5, 0.5, 0.5), (0.5, 0.5, 0.5)),
             ]
         )
-        trainset = datasets.ImageFolder(root=exercises_dir / "part5_vaes_and_gans/data/celeba", transform=transform)
+        trainset = datasets.ImageFolder(root=exercises_dir / "part51_vaes/data/celeba", transform=transform)
 
     elif dataset == "MNIST":
         img_size = 28
@@ -67,7 +67,7 @@ def get_dataset(dataset: Literal["MNIST", "CELEB"], train: bool = True) -> Datas
             ]
         )
         trainset = datasets.MNIST(
-            root=exercises_dir / "part5_vaes_and_gans/data",
+            root=exercises_dir / "part51_vaes/data",
             transform=transform,
             download=True,
             train=train,

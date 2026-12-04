@@ -37,7 +37,7 @@ from tqdm import tqdm
 
 # Make sure exercises are in the path
 chapter = "chapter0_fundamentals"
-section = "part5_vaes_and_gans"
+section = "part51_vaes"
 root_dir = next(p for p in Path.cwd().parents if (p / chapter).exists())
 exercises_dir = root_dir / chapter / "exercises"
 section_dir = exercises_dir / section
