@@ -228,7 +228,7 @@ except Exception:
 import math
 import sys
 from dataclasses import dataclass, field, asdict
-from jaxtyping import Float, Bool, Int
+from jaxtyping import Float, Bool, Int, Real
 from torch import Tensor
 import torch as t  
 import torch.nn as nn
@@ -671,6 +671,7 @@ class ResBlock(nn.Module):
 
     Both convs are `channels -> channels`, 3×3, padding=1, `bias=False`: each conv is followed
     immediately by a BatchNorm, whose learned shift makes a conv bias redundant.
+    Create the layers in forward order: the tests copy the reference weights by creation order.
     """
     def __init__(self, channels: int):
         super().__init__()
@@ -993,7 +994,7 @@ class Node:
     Properties:
         Q              (7,) per-edge mean value W / max(N, 1).
     """
-    board: Board  # batch shape (1,); lives on GPU
+    board: Board | None  # batch shape (1,); lives on GPU. None in the batched search, where boards live in a pool
     is_terminal: bool = False
     terminal_value: float = 0.0
     P: Tensor | None = None
@@ -3959,7 +3960,7 @@ def gumbel_root_action(
     sigma_q: Float[Tensor, "B 7"],
     N: Float[Tensor, "B 7"],
     legal: Bool[Tensor, "B 7"],
-    considered_visit: Int[Tensor, "B"],
+    considered_visit: Real[Tensor, "B"],  # visit counts: floats in the tree, ints from the halving schedule
 ) -> Int[Tensor, "B"]:
     """Per game: argmax of gumbel + logits + sigma_q over the legal moves with N == considered_visit."""
     # EXERCISE
@@ -4303,9 +4304,9 @@ def _ladder_action(model, env, boards, sims):
     """Move for the side to move: raw policy if sims == 0, else MCTS with `sims` simulations."""
     if sims == 0:
         return greedy_policy_action(model, boards)
-    # This uses MCTSConfig's default c_puct=1.5, not AZConfig's 1.0. That's deliberate: 1.0 was tuned for
-    # generating *training* data (with root noise), and play-time search is a separate setting. On the default
-    # recipe's network, 1.5 scored 0.92 vs the raw policy at 64 sims, against 0.86 with 1.0.
+    # This uses MCTSConfig's default c_puct=1.5, not AZConfig's 1.0 (tuned for generating *training* data, with
+    # root noise): play-time search is a separate setting. On default-recipe networks, 1.5 scores ~0.82 vs the raw
+    # policy at 64 sims, and 1.0 about the same or better (0.83-0.89).
     N = BatchedMCTS(env, MCTSConfig(sims=sims)).search(model, boards, add_noise=False)
     # At tiny budgets visit counts often tie (with 2 sims, ~40% of moves are a 1-1 split). A plain
     # argmax would break those ties by column index, making low-sim players weaker than no search at

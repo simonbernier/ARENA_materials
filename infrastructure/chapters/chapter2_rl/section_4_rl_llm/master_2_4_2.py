@@ -388,7 +388,7 @@ Therefore the answer is 578. \\boxed{578}."""
 
 inputs = tokenizer(example + "\n\n" + prompt, return_tensors="pt").to(device)
 with t.no_grad():
-    out = model.generate(**inputs, max_new_tokens=200, do_sample=True, temperature=1.0, top_p=0.95,
+    out = model.generate(**inputs, max_new_tokens=400, do_sample=True, temperature=1.0, top_p=0.95,
                          num_return_sequences=10, pad_token_id=tokenizer.pad_token_id)
 completions = tokenizer.batch_decode(out[:, inputs.input_ids.shape[1]:], skip_special_tokens=True)
 for c in completions:
@@ -626,7 +626,7 @@ class RLVRArgs:
     # Optimization
     lr: float = 1e-4
     log_samples: int = 1          # rollouts printed per step (0 = none)
-    micro_batch: int = 4 if LOW_GPU_MEM else 8  # 8 -> ~18 GiB, 4 -> ~10 GiB but ~1.8x slower learning phase
+    micro_batch: int = 4 if LOW_GPU_MEM else 8  # 8 -> ~12 GiB, 4 -> ~8 GiB but ~1.8x slower learning phase
 
     bf16_lora_sampling: bool = HW_BF16   # sample with bf16 copies of the LoRA weights (samplers.bf16_lora)
 
@@ -1194,8 +1194,7 @@ speed up training, or reduce memory usage.
 In [[2.4.1]](https://learn.arena.education/chapter2_rl/04_rlhf/) the completions were short (30-40 tokens), so a minibatch's logits fit comfortably in memory, even with
 Qwen's 152k-token vocabulary (and `get_logprobs` only kept the last `gen_len + 1` positions).
 
-With RLVR, we are generating very long rollouts (up to 400 tokens), for a model with a much larger
-vocabulary (152k). 
+With RLVR, we are generating very long rollouts (up to 400 tokens), with the same 152k vocabulary.
 
 * We can't change the vocab size, it's fixed.
 * We don't want to shrink the rollout size as this hampers the ability of the model to reason
@@ -2035,7 +2034,7 @@ r'''
 A trained completion shows real step-by-step working, e.g. *4127 × 386 = 4127×300 + 4127×80 + 4127×6 =
 1,238,100 + 330,160 + 24,762 → \boxed{1593022}*.
 
-In our 40-step runs, 4×3 pass@1 went from **~0.1 to ~0.6-0.85** and 4×4 from **~0.05 to ~0.35-0.7**.
+In our 40-step runs, 4×3 pass@1 went from **~0.15 to ~0.6-0.85** and 4×4 from **~0.05 to ~0.35-0.7**.
 But was anything new actually learned? Or did we just amplify existing behaviours of the base model? 
 
 One way to tell is to change how we measure success: Currently we give the model one

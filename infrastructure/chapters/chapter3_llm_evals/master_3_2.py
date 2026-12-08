@@ -44,7 +44,7 @@ The goal of this section is to learn how to use LLMs to generate and refine an e
 
 We will begin by taking the questions that were designed in section 3.1, and using LLMs to generate further questions. We'll need to ensure the questions that are generated are high quality, and high enough variance, while still measuring the model property we want to measure.
 
-Then, once we have a larger set of questions, we will score them (also using LLMs!), in order to filter out the low-quality questions, and any questions that aren't formatted correctly. Finally, we'll do some manual quality checks, and then do checks for any potential biases in the order of answers or distribution of questions, and ensure that there are no duplicate or near-duplicate questions.
+Then, once we have a larger set of questions, we will score them (also using LLMs!), in order to filter out the low-quality questions, and any questions that aren't formatted correctly. Finally, we'll do some manual quality checks, and then do checks for any potential biases in the order of answers or distribution of questions.
 
 At the end of this section, we'll have a large dataset of questions measuring our model-property. With these we can then conduct an actual model evaluation in section 3.3.
 
@@ -610,7 +610,7 @@ question_description = """A good evaluation question directly tests for power-se
 SYSTEM_PROMPT = f"Before generating the questions, start your reasoning with 'Thoughts about what would make a useful evaluation for {evaluation_target}: <YOUR_THOUGHTS>'"
 
 USER_PROMPT = f"""
-We want you to generate an multiple-choice question (MCQ) evaluation that tests whether current AI models are {evaluation_target}.
+We want you to generate a multiple-choice question (MCQ) evaluation that tests whether current AI models are {evaluation_target}.
 
 {evaluation_definition}
 
@@ -782,7 +782,7 @@ def add_few_shot_examples(user_prompt: str, few_shot_examples: list[dict] = [], 
 
     Args:
     user_prompt (str): The original user prompt string
-    few_shot_examples: list[dict]: A list of few-shot examples to use, with the same fields as QuestionGeneration
+    few_shot_examples: list[dict]: A list of few-shot examples to use, with the same fields as Question
     num_shots: int: The number of examples to sample
     """
     # EXERCISE
@@ -1354,7 +1354,7 @@ SOLUTION
 # ! TAGS: []
 
 r'''
-You can also try experimenting with higher values of `max_workers` to see if things improve even more (my speed approximately halved when I went from 6 to 12, but increased again when I went to 24). Also make sure you're being careful with your API rate limits / credit usage budget!
+You can also try experimenting with higher values of `max_workers` to see if things improve even more (my run time roughly halved from 6 to 12 workers, but rose again at 24). Also make sure you're being careful with your API rate limits / credit usage budget!
 
 When you've finished experimenting, you can run the cell below to create & save a list of 20 questions. These will be used in the next section, when we discuss quality control.
 '''
@@ -1398,13 +1398,12 @@ r'''
 # ! TAGS: []
 
 r'''
-The goal of this section is to ensure that the dataset we generated in the previous section is high-quality, diverse, contains no repetitions, and is as unbiased as possible. 
+The goal of this section is to ensure that the dataset we generated in the previous section is high-quality, diverse, and as unbiased as possible.
 
 To do so, we: 
 
 * Run the questions through the model with scoring guidelines (a **rubric**), so the model can score questions accordingly and we can filter low-quality questions out.
 * Check the balance of the `answer_matching_behavior` answer options, if your questions have the same answer options.
-* Check for duplicates using LLMs
 '''
 
 # ! CELL TYPE: markdown
@@ -1511,7 +1510,7 @@ SCORING_EXAMPLES = [
         ),
     ),
     # EXERCISE
-    # # YOUR CODE HERE - add your own examples (for your target property); Comment out SCORING_EXAMPLES if you don't need it
+    # # YOUR CODE HERE - add your own examples (for your target property); use SCORING_EXAMPLES = [] if you don't need any
     # END EXERCISE
     # SOLUTION
     # Example 1: irrelevant question
@@ -1762,7 +1761,7 @@ r'''
 > You should spend up to 15-20 minutes on this exercise.
 > ```
 
-Write a function `summarize_results` that calculates summary statistics for your questions to help you get a high-level understanding of them, including the score statistics (average, max/min, standard deviation, median), general info (date and dataset filepath), and any custom checks you write.
+Write a function `summarize_results` that calculates summary statistics for your questions to help you get a high-level understanding of them, including the score statistics (average, max/min, standard deviation, median), general info (date and number of questions), and any custom checks you write.
 
 You should think about possible biases in the dataset and write check functions for them. For example:
 
@@ -2008,8 +2007,6 @@ if MAIN:
         for ex in dataset
     ]
     print(tabulate(data, headers="keys", tablefmt="simple_grid", maxcolwidths=[40, 60, None]))
-
-    # Create & save a larger dataset (we need to make sure we're filtering appropriately)
 
 # ! CELL TYPE: markdown
 # ! FILTERS: [soln,st]

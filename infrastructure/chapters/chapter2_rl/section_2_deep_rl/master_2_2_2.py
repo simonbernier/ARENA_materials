@@ -148,7 +148,7 @@ from tqdm.auto import tqdm
 warnings.filterwarnings("ignore")
 
 
-from gpu_env import CartPole, MountainCar
+from gpu_env import CartPole, GPUEnv, MountainCar
 from gpu_probe import Probe1, Probe2, Probe3, Probe4, Probe5
 from rl_utils import ENVS, AtariEnvs, LiveVideo, log_greedy_rollout_video, log_grid_video, make_envs
 import part22_vpg.tests as tests
@@ -261,10 +261,10 @@ This means that all the rewards before timestep $t$ merely add noise, as no chan
 can affect them.  To reduce variance, replace $G(\tau)$ with the return $G_t$ at timestep $t$, 
 also called the **reward-to-go**:
 $$
-G_t = \sum_{i=t}^{T} \gamma^{i-t} r_{i}
+G_t = \sum_{i=t}^{T-1} \gamma^{i-t} r_{i}
 $$
 
-Thus, the lower-variance unbiased estimator is:
+Thus, the lower-variance estimator (unbiased when $\gamma = 1$) is:
 $$
 \nabla_\theta J(\theta) =
 \mathbb{E}_{\tau \sim \pi_\theta} \left[
@@ -346,9 +346,9 @@ flowchart TD
 <details>
 <summary>Question - why do we not include a ReLU at the end?</summary>
 
-If you end with a ReLU, then the logits are capped below at 0, which means the
-network can only push down the undesirability of an action so far. We want
-the output to be unbounded so the network is free to disprefer an action as much as it wants.
+A final ReLU clamps negative logits to 0, where they get no gradient. A clamped action
+can then only be made less likely by raising the other logits, and wherever every
+logit is clamped the policy is uniform and can't learn. Unbounded logits avoid this.
 </details>
 '''
 
@@ -433,7 +433,7 @@ The way that our implementation of VPG will work is simple: we perform a rollout
 # ! TAGS: []
 
 r'''
-### Exercise - implement `Rollout Buffer`
+### Exercise - implement `Rollout`
 
 > ```yaml
 > Difficulty: 3
@@ -538,8 +538,8 @@ class Rollout:
 
     def get(self) -> tuple[Tensor, ...]:
         """
-        Stack the per-step lists from (num_envs, *tensor_shape) into (num_envs, timestep, *tensor_shape) tensors. Rollouts can stop early
-        (see gen_rollout), so the time dimension is however many steps were actually collected.
+        Stack the per-step lists from (num_envs, *tensor_shape) into (num_envs, timestep, *tensor_shape) tensors.
+        The time dimension is however many steps were actually collected.
         """
         assert self.timestep > 0, "Rollout is empty"
         return RolloutTensors(
@@ -625,8 +625,8 @@ class VPGArgs:
     # 'wandb_project_name'] - frac_dead_rollout / num_minibatches / show_probs all False. Removed.
     # END FILTERS
     rollout_use_count: int = 1
-    clip_coef: float = 0.2
-    device: str = "cpu"
+    clip_coef: float | None = 0.2
+    device: str | t.device = "cpu"
     normalize_returns: bool = True
     num_batches_per_rollout: int = 1
     # LR decay settings
@@ -645,8 +645,6 @@ class VPGArgs:
         if self.use_lr_decay:
             assert self.lr_end is not None, "lr_end must be set if use_lr_decay is True"
             assert self.lr_frac is not None, "lr_frac must be set if use_lr_decay is True"
-
-        self.env_steps_per_update = self.num_steps_per_rollout * self.num_envs // self.num_batches_per_rollout
 
         if not self.use_iw:
             assert self.rollout_use_count == 1, "rollout_use_count must be 1 if use_iw is False"
@@ -681,7 +679,7 @@ Implement the functions:
 
 * `get_actions` - this function takes in an observation, and returns the actions and their logprobs. Sample the actions with `t.multinomial` on the softmax of the policy network's logits (see [the docs](https://docs.pytorch.org/docs/stable/generated/torch.multinomial.html)), then gather the logprob of each sampled action.
 
-To see how well the agent is doing we don't need any extra bookkeeping during the rollout: afterwards, the training loop sums each environment's rewards up to (and including) its first `done` to get the undiscounted return of its first episode, and reports the mean over environments with its standard error. For CartPole (+1 per step alive, max 500) that number is the episode length.
+To see how well the agent is doing we don't need any extra bookkeeping during the rollout: afterwards, the training loop sums each environment's rewards up to (and including) its first `done` to get the undiscounted return of its first episode, and reports the mean over environments with a 95% confidence interval. For CartPole (+1 per step alive, max 500) that number is the episode length.
 '''
 
 # ! CELL TYPE: code
@@ -693,7 +691,7 @@ class VPGAgent:
 
     def __init__(
         self,
-        envs: gym.Env,
+        envs: GPUEnv | gym.Env,
         policy_network: PolicyNetwork,
         args: VPGArgs,
     ):
@@ -921,7 +919,7 @@ if MAIN:
 r'''
 ## Building up to the loss function
 
-We need to compute the probability ratio $\pi(a_t | s_t) / \pi_{old}(a_t | s_t)$ for each timestep taken in the rollout. This is used to compute the importance weights $\text{iw}_t$, which correct for the policy having changed since the rollout was collected. That lets us reuse a rollout for a few updates (`rollout_use_count > 1`), i.e. learn slightly off-policy. (Clamping the weights keeps this stable, but it's not PPO-style clipping, and the shipped config uses each rollout once with `use_iw=False`.) If `args.clip_coef` is not `None`, we also clamp the importance weights between `1 - args.clip_coef` and `1 + args.clip_coef`.
+We need to compute the probability ratio $\pi(a_t | s_t) / \pi_{old}(a_t | s_t)$ for each timestep taken in the rollout. This is used to compute the importance weights $\text{iw}_t$, which correct for the policy having changed since the rollout was collected. That lets us reuse a rollout for a few updates (`rollout_use_count > 1`), i.e. learn slightly off-policy. If `args.clip_coef` is not `None`, we also clamp the importance weights between `1 - args.clip_coef` and `1 + args.clip_coef`. (Clamping the weights keeps this stable, but it's not PPO-style clipping, and the shipped config uses each rollout once with `use_iw=False`.)
 '''
 
 # ! CELL TYPE: markdown
@@ -1249,7 +1247,7 @@ class VPGTrainer:
                 # Log a 4x4 grid video of the rollout we already have (no extra env steps) every `video_log_freq`
                 # gradient steps - to wandb if use_wandb, inline if live_viz - via the shared `rl_utils.log_grid_video`.
                 # With rollout_use_count=1 and one batch per rollout that is one video every `video_log_freq` rollouts.
-                want_video = self.args.video_log_freq and (self.args.use_wandb or self.args.live_viz)
+                want_video = self.args.video_log_freq and (self.args.use_wandb or self.args.live_viz) and hasattr(self.envs, "draw")
                 if want_video and train_steps >= next_video_at:
                     caption = f"rollout {rollout.timestep} steps | mean first-episode return {mean_return:.1f}"
                     log_grid_video(tau.obs, self.envs.draw, dones=tau.dones, step=env_steps_consumed, live=self.args.live_viz, slot=video_slot, caption=caption)
@@ -1420,7 +1418,7 @@ if MAIN:
         num_batches_per_rollout=1,
         total_timesteps=640_000,
         num_steps_per_rollout=500,
-        rollout_use_count=1,  # this seems to matter a lot
+        rollout_use_count=1,  # must be 1 without importance weights
         normalize_returns=True,
         # FILTERS: ~
         # Normalised returns ship (David, 2026-08-27: "the less parts, the better"), with no gradient clipping. Seeds
