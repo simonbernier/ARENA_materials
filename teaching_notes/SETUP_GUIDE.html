@@ -996,12 +996,10 @@ git push</pre></div>
       : ok ? "The commands on this page now use " + name + "."
       : "That does not look like a GitHub username: letters, digits and hyphens only.";
     ghIn.dataset.ok = ok ? "1" : "";
-    if (ok) store("github-user", raw);
-    else if (!raw) { try { window.localStorage.removeItem("arena-setup.github-user"); } catch (e) { /* storage blocked */ } }
   }
-  try { window.localStorage.removeItem("arena-setup.gh"); } catch (e) { /* storage blocked */ }
-  const savedGH = store("github-user");
-  if (savedGH) ghIn.value = savedGH;
+  /* The username is never remembered: the box starts empty on every visit. Clear any value an older version saved. */
+  try { window.localStorage.removeItem("arena-setup.gh"); } catch (e) { /* storage blocked: nothing to clear */ }
+  ghIn.value = "";
   ghIn.addEventListener("input", renderGH);
   renderGH();
 
