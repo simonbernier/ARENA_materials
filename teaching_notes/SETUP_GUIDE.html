@@ -582,17 +582,6 @@ WANDB_MODE=offline</pre></div>
       <h3>Three templates: pick by week</h3>
       <p class="prose">A template is a saved set of Vast settings: the system image, the disk size, and filters that hide every machine breaking the two rules above. Open the one your week needs, and Vast shows only suitable machines.</p>
       <div class="tpls" id="tpls"></div>
-      <details class="faq" id="manual">
-        <summary>No template link, or it does not open? Enter the settings by hand</summary>
-        <div>
-          <ol>
-            <li>On <a href="https://cloud.vast.ai/templates/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/templates</a>, choose the <b>NVIDIA CUDA</b> template, then go to <b>Search</b>.</li>
-            <li>Set the <b>disk size</b> slider to the template's disk size above. It cannot be enlarged later.</li>
-            <li>Under the filters, set <b>GPU RAM</b> to at least the template's memory, <b>CUDA version</b> (Max CUDA) to at least <b>13.0</b>, <b>Reliability</b> to at least 98%, and <b>Internet download</b> to at least 200 Mbps; tick <b>Verified</b>.</li>
-            <li>In the results, only rent a card from the "RTX 30-series or newer" list above, and check the CUDA number on the offer once more.</li>
-          </ol>
-        </div>
-      </details>
 
       <ol class="steps">
         <li><div>
@@ -628,7 +617,6 @@ cat ~/.ssh/arena_key.pub</pre></div>
           </div>
           <p>In VS Code press <kbd>F1</kbd>, run <b>Remote-SSH: Open SSH Configuration File</b>, pick the first file offered, and add this block. Each new machine has a new address and port, so update those two lines every time you rent.</p>
           <div class="code"><span class="where">~/.ssh/config</span><pre id="ssh-config"></pre></div>
-          <p class="hint">The last line keeps the connection alive: every 30 seconds without traffic, your computer sends the machine a tiny "still there?" message. That stops routers from dropping a quiet connection while you read or wait for training, and makes VS Code notice a truly lost connection within about a minute and a half instead of freezing.</p>
         </div></li>
         <li><div>
           <h3>Connect</h3>
@@ -825,14 +813,14 @@ git pull --no-rebase --no-edit upstream main</pre></div>
   };
 
   const TEMPLATES = [
-    { id: "a", cls: "", name: "ARENA 16GB", size: "16 GB", disk: "80 GB", price: "about $0.15/h for an RTX A4000",
-      cards: "RTX A4000, RTX 4060 Ti 16 GB, RTX 4080, A4500",
+    { id: "a", cls: "", name: "ARENA 16GB", size: "16 GB", disk: "80 GB", price: "from about $0.10/h (RTX A4000, December 2026)",
+      cards: "RTX A4000, RTX 4060 Ti 16 GB, RTX 5060 Ti, RTX 4080",
       use: "Week 2 if your laptop is slow; week 12 in reduced mode (cheapest); most optional chapter 1 and 4 modules" },
-    { id: "b", cls: "b", name: "ARENA 24GB", size: "24 GB", disk: "100 GB", price: "about $0.25–0.30/h for an RTX 3090",
-      cards: "RTX 3090, RTX 4090, RTX A5000, A10",
+    { id: "b", cls: "b", name: "ARENA 24GB", size: "24 GB", disk: "100 GB", price: "from about $0.20/h (RTX 3090, December 2026)",
+      cards: "RTX 3090, L4, RTX 4090, RTX A5000",
       use: "Week 8 (RLHF and RLVR at full size); [1.3.2] to [1.3.4]" },
-    { id: "c", cls: "c", name: "ARENA 40+GB", size: "40–80 GB", disk: "200 GB", price: "the most expensive: compare the $/hr column",
-      cards: "A100 40 or 80 GB, RTX A6000, L40S, A40",
+    { id: "c", cls: "c", name: "ARENA 40+GB", size: "40–80 GB", disk: "200 GB", price: "from about $0.35/h (A100 PCIe); $0.50/h is common (December 2026)",
+      cards: "A100 40 or 80 GB, L40, L40S, RTX A6000",
       use: "Week 4 Linear Probes; week 12 at full size (4.1 and 4.4)" }
   ];
 
@@ -928,10 +916,8 @@ git pull --no-rebase --no-edit upstream main</pre></div>
 
   /* ---- Vast template cards ---- */
   const tplBox = document.getElementById("tpls");
-  let anyLink = false;
   TEMPLATES.forEach(function (t) {
     const link = VAST_TEMPLATE_LINKS[t.id] || "";
-    if (link) anyLink = true;
     const weeksUsing = WEEKS.filter(function (w) { return w.vast === t.id; }).map(function (w) { return w.n; });
     const dl = el("dl", {}, [
       el("dt", { text: "For" }), el("dd", { text: t.use }),
@@ -941,7 +927,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
     ]);
     const btn = link
       ? el("a", { "class": "btn", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open " + t.name + " on Vast.ai" })
-      : el("span", { "class": "btn off", text: "Link coming from your instructor: use the manual settings below" });
+      : el("span", { "class": "btn off", text: "Link coming from your instructor" });
     tplBox.appendChild(el("div", { "class": "tpl " + t.cls, id: "tpl-" + t.id }, [
       el("h3", { text: t.name }),
       el("span", { "class": "size", text: t.size }),
@@ -949,7 +935,6 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       dl, btn
     ]));
   });
-  if (!anyLink) document.getElementById("manual").open = true;
 
   /* ---- week picker ---- */
   const PILLS = { free: ["", "Free"], pro: ["pro", "Pro"], mixed: ["pro", "Partly Pro"] };
@@ -1044,7 +1029,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
     sshStatus.textContent = !raw ? "Using an example address until you paste yours."
       : good ? "Found address " + host + " and port " + port + "."
       : "That does not look like the Vast.ai command. It should contain -p, a port number, and root@ followed by an address.";
-    document.getElementById("ssh-config").textContent = "Host arena\n    HostName " + host + "\n    Port " + port + "\n    User " + user + "\n    IdentityFile ~/.ssh/arena_key\n    ServerAliveInterval 30";
+    document.getElementById("ssh-config").textContent = "Host arena\n    HostName " + host + "\n    Port " + port + "\n    User " + user + "\n    IdentityFile ~/.ssh/arena_key";
   }
   sshIn.addEventListener("input", renderSSH);
   renderSSH();
