@@ -438,12 +438,12 @@ git push
     <section id="keys">
       <span class="eyebrow">Section 3</span>
       <h2>API keys</h2>
-      <p class="lede">Two accounts cover the whole course. OpenRouter is needed from week 9; a Hugging Face token from week 4 if you choose Linear Probes, otherwise week 12.</p>
+      <p class="lede">You need two keys. The OpenRouter key comes from the course team and is needed from week 9; your own free Hugging Face token is needed from week 4 if you choose Linear Probes, otherwise week 12.</p>
 
       <div class="scroll"><table>
         <thead><tr><th>Key</th><th>Used for</th><th>Weeks</th><th>Cost</th></tr></thead>
         <tbody>
-          <tr><td><code>OPENROUTER_API_KEY</code></td><td>Calling language models over the internet</td><td>9, 10, 11, 12</td><td>Under $2 for weeks 9 to 11; about $6 for week 12 (official estimates per full run)</td></tr>
+          <tr><td><code>OPENROUTER_API_KEY</code></td><td>Calling language models over the internet</td><td>9, 10, 11, 12</td><td>Paid by the course team, not by you (official estimates: under $2 for weeks 9 to 11, about $6 for week 12)</td></tr>
           <tr><td><code>HF_TOKEN</code></td><td>Downloading models that require accepting a licence</td><td>4 (Linear Probes), 12</td><td>Free</td></tr>
           <tr><td><code>WANDB_API_KEY</code></td><td>Online training charts</td><td>Optional</td><td>Free. Without it, keep <code>WANDB_MODE=offline</code> (below).</td></tr>
         </tbody>
@@ -451,11 +451,11 @@ git push
 
       <ol class="steps">
         <li><div>
-          <h3>Create an OpenRouter key with a spending limit</h3>
+          <h3>Get your OpenRouter key from the course team</h3>
           <ul>
-            <li>Sign up at <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">openrouter.ai</a> and add credit under <b>Credits</b>.</li>
-            <li>Go to <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a> and choose <b>Create Key</b>. Set a <b>credit limit</b> on the key, for example $15. A runaway loop then stops at the limit instead of emptying your balance.</li>
-            <li>Copy the key now. It starts with <code>sk-or-</code> and is shown only once.</li>
+            <li>The course pays for OpenRouter through a team account, so you need no OpenRouter account and no money of your own.</li>
+            <li>Your instructor gives you a personal key that starts with <code>sk-or-</code>. You put it in your <code>.env</code> in step 3.</li>
+            <li>The key spends the course's money: keep it to yourself, and keep sample counts small while you experiment. The team sets a spending limit on each key; if calls start failing with error 402, tell your instructor rather than creating a key of your own.</li>
           </ul>
         </div></li>
         <li><div>
@@ -748,7 +748,7 @@ git push</pre></div>
           <p>The model named in the exercise has been retired. This is not your mistake. Look it up in <a href="#models">Model names for this course</a> (section 3) and use the replacement in your <code>answers.py</code>. If it is not listed, tell your instructor.</p>
         </div></details>
         <details class="faq"><summary>API error 401 or 402: "No auth credentials" or "Insufficient credits"</summary><div>
-          <p>401: the key in <code>.env</code> is wrong or incomplete; copy it again. 402: your OpenRouter balance or the key's credit limit is used up; add credit or raise the limit at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>.</p>
+          <p>401: the key in <code>.env</code> is wrong or incomplete; copy it again from what your instructor sent you. 402: your key's spending limit is used up; tell your instructor.</p>
         </div></details>
         <details class="faq"><summary>"Please reduce the length of the input" and "Task interrupted" (week 11, Wikipedia agent)</summary><div>
           <p>The agent read so many long pages that its conversation outgrew the model's limit, so Inspect stopped that run. Agent runs differ each time: run the cell again. If it keeps happening, lower <code>message_limit</code> in that task, for example from 80 to 40.</p>
@@ -866,7 +866,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       nb: [["2.4.1 RLHF", "chapter2_rl/exercises/part4_rlhf/2.4.1_RLHF_exercises.ipynb"], ["2.4.2 RLVR", "chapter2_rl/exercises/part42_rlvr/2.4.2_RLVR_exercises.ipynb"]], colabNote: "RLHF: free tier. RLVR: Pro recommended (the T4 has no bf16), or rent a GPU." },
     { n: 9, title: "[3.1] Intro to Evals and [3.2] Dataset Generation", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls only. A full run of the solutions costs about $0.25 for both modules.",
-      prep: "Finish section 3 first, with a credit limit on your key. For the alignment-faking replication in 3.1, use deepseek/deepseek-chat-v3.1 (section 3, Model names).",
+      prep: "Finish section 3 first, with the OpenRouter key from your instructor. For the alignment-faking replication in 3.1, use deepseek/deepseek-chat-v3.1 (section 3, Model names).",
       nb: [["3.1 Intro to Evals", "chapter3_llm_evals/exercises/part1_intro_to_evals/3.1_Intro_to_Evals_exercises.ipynb"], ["3.2 Dataset Generation", "chapter3_llm_evals/exercises/part2_dataset_generation/3.2_Dataset_Generation_exercises.ipynb"]], colabNote: "Free tier, once the key is in Colab secrets" },
     { n: 10, title: "[3.3] Running Evals with Inspect", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls only; a full run costs a few cents. Keep sample counts small when you experiment.",
@@ -874,7 +874,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       nb: [["3.3 Running Evals with Inspect", "chapter3_llm_evals/exercises/part3_running_evals_with_inspect/3.3_Running_Evals_with_Inspect_exercises.ipynb"]], colabNote: "Free tier; log viewing needs the bundle command" },
     { n: 11, title: "[3.4] LLM Agents", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls plus Wikipedia lookups; about $1 for a full run.",
-      prep: "Each agent run is bounded, so a stuck agent stops by itself; keep the credit limit on your key anyway.",
+      prep: "Each agent run is bounded, so a stuck agent stops by itself. The course pays for these calls: keep runs small while you experiment.",
       nb: [["3.4 LLM Agents", "chapter3_llm_evals/exercises/part4_llm_agents/3.4_LLM_Agents_exercises.ipynb"]], colabNote: "Free tier" },
     { n: 12, title: "[4.1] Emergent Misalignment, [4.2] Science of Misalignment, [4.4] Persona Vectors", laptop: "4.2 only", colab: "4.1 and 4.2 free; 4.4 Pro", colabTier: "mixed", vast: "c", keys: "OPENROUTER_API_KEY and HF_TOKEN",
       detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The AISM ARENA 40+GB template runs both as written; the AISM ARENA 16GB template runs both in reduced mode for less money, with slightly different numbers.",
