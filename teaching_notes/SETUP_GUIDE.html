@@ -144,6 +144,7 @@ td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tpl dd { margin: 0; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; text-align: center; }
 .btn.off { background: var(--sunk); color: var(--muted); font-weight: 500; }
+.tpl .btn { margin-top: auto; }
 .rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
 .rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
 .rule .big { font: 600 1.5rem/1.1 var(--font-head); color: var(--accent); }
@@ -871,7 +872,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       el("dt", { text: "Disk" }), el("dd", { text: t.disk })
     ]);
     const btn = link
-      ? el("a", { "class": "btn", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open " + t.name + " on Vast.ai" })
+      ? el("a", { "class": "btn", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open template" })
       : el("span", { "class": "btn off", text: "Link coming from your instructor" });
     tplBox.appendChild(el("div", { "class": "tpl " + t.cls, id: "tpl-" + t.id }, [
       el("h3", { text: t.name }),
