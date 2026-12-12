@@ -28,7 +28,7 @@ capability x 100, cuda_vers is the driver's max CUDA).
 
 ## The three templates
 
-| | ARENA 16GB | ARENA 24GB | ARENA 48GB |
+| | ARENA 16GB | ARENA 24GB | ARENA 40+GB |
 |---|---|---|---|
 | For | Week 2 (optional), week 12 in reduced mode, most optional chapter 1 and 4 modules | Week 8 (RLHF + RLVR at full size), 1.3.2-1.3.4 | Week 4 Linear Probes, week 12 at full size (4.1 and 4.4) |
 | GPU memory filter | `gpu_ram>=15` | `gpu_ram>=23` | `gpu_ram>=39` |
@@ -37,7 +37,7 @@ capability x 100, cuda_vers is the driver's max CUDA).
 
 GPU memory figures per module come from learn.arena.education/system-requirements (measured on an RTX
 A4000). Every module detects small cards and switches to a reduced mode that fits 16 GB, at the cost of
-slightly different results; the 24 and 48 GB templates run them as written.
+slightly different results; the 24 and 40+ GB templates run them as written.
 
 Common to all three:
 
@@ -93,11 +93,20 @@ vastai create template --name "ARENA 24GB" --image vastai/base-image --image_tag
   --search_params "$COMMON gpu_ram>=23 disk_space>=100" \
   --desc "ARENA course: 24 GB GPU, CUDA 13+, Ampere or newer"
 
-vastai create template --name "ARENA 48GB" --image vastai/base-image --image_tag cuda-13.0.3-auto \
+vastai create template --name "ARENA 40+GB" --image vastai/base-image --image_tag cuda-13.0.3-auto \
   --ssh --direct --disk_space 200 --onstart-cmd "$ONSTART" \
   --search_params "$COMMON gpu_ram>=39 disk_space>=200" \
   --desc "ARENA course: 40-80 GB GPU, CUDA 13+, Ampere or newer"
 ```
+
+## Share links (created 2026-12-12, in the guide's `VAST_TEMPLATE_LINKS`)
+
+- ARENA 16GB: https://cloud.vast.ai?ref_id=869476&template_id=4a736cdcc866794194a157fd14a25684
+- ARENA 24GB: https://cloud.vast.ai?ref_id=869476&template_id=799165b4da60c2c20a237936f2092052
+- ARENA 40+GB: https://cloud.vast.ai?ref_id=869476&template_id=1c3711f552046cce77c174e94a1efb02
+
+These are "template links": each is fixed to the version saved at the time. After editing a template in
+the console, copy its new link and replace the one here and in the guide.
 
 ## After creating them
 

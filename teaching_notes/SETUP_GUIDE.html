@@ -628,6 +628,7 @@ cat ~/.ssh/arena_key.pub</pre></div>
           </div>
           <p>In VS Code press <kbd>F1</kbd>, run <b>Remote-SSH: Open SSH Configuration File</b>, pick the first file offered, and add this block. Each new machine has a new address and port, so update those two lines every time you rent.</p>
           <div class="code"><span class="where">~/.ssh/config</span><pre id="ssh-config"></pre></div>
+          <p class="hint">The last line keeps the connection alive: every 30 seconds without traffic, your computer sends the machine a tiny "still there?" message. That stops routers from dropping a quiet connection while you read or wait for training, and makes VS Code notice a truly lost connection within about a minute and a half instead of freezing.</p>
         </div></li>
         <li><div>
           <h3>Connect</h3>
@@ -817,7 +818,11 @@ git pull --no-rebase --no-edit upstream main</pre></div>
 
   /* ---- Vast.ai template share links. Paste each link from Vast (template card > three dots >
      Copy template link) between the quotes and republish; an empty link shows the manual settings. ---- */
-  const VAST_TEMPLATE_LINKS = { a: "", b: "", c: "" };
+  const VAST_TEMPLATE_LINKS = {
+    a: "https://cloud.vast.ai?ref_id=869476&template_id=4a736cdcc866794194a157fd14a25684",
+    b: "https://cloud.vast.ai?ref_id=869476&template_id=799165b4da60c2c20a237936f2092052",
+    c: "https://cloud.vast.ai?ref_id=869476&template_id=1c3711f552046cce77c174e94a1efb02"
+  };
 
   const TEMPLATES = [
     { id: "a", cls: "", name: "ARENA 16GB", size: "16 GB", disk: "80 GB", price: "about $0.15/h for an RTX A4000",
@@ -826,7 +831,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
     { id: "b", cls: "b", name: "ARENA 24GB", size: "24 GB", disk: "100 GB", price: "about $0.25–0.30/h for an RTX 3090",
       cards: "RTX 3090, RTX 4090, RTX A5000, A10",
       use: "Week 8 (RLHF and RLVR at full size); [1.3.2] to [1.3.4]" },
-    { id: "c", cls: "c", name: "ARENA 48GB", size: "40–80 GB", disk: "200 GB", price: "the most expensive: compare the $/hr column",
+    { id: "c", cls: "c", name: "ARENA 40+GB", size: "40–80 GB", disk: "200 GB", price: "the most expensive: compare the $/hr column",
       cards: "A100 40 or 80 GB, RTX A6000, L40S, A40",
       use: "Week 4 Linear Probes; week 12 at full size (4.1 and 4.4)" }
   ];
@@ -847,7 +852,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       prep: "Start with a fresh kernel.",
       nb: [["1.2 Intro to Mech Interp", "chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/1.2_Intro_to_Mech_Interp_exercises.ipynb"]], colabNote: "Free tier" },
     { n: 4, title: "Choose one: Linear Probes, IOI, Grokking, OthelloGPT", laptop: "IOI, Grokking, OthelloGPT", colab: "Free (Linear Probes: Pro)", colabTier: "mixed", vast: "c", keys: "Linear Probes only: HF_TOKEN and Meta licences",
-      detail: "IOI (about 17 minutes on a CPU), Grokking and OthelloGPT (about 5 minutes each) run on a laptop or free Colab. Linear Probes loads 13-billion and 8-billion parameter models: 27 GB of GPU memory (14 GB in reduced mode), about 86 GB of downloads. Rent the 48 GB template for it.",
+      detail: "IOI (about 17 minutes on a CPU), Grokking and OthelloGPT (about 5 minutes each) run on a laptop or free Colab. Linear Probes loads 13-billion and 8-billion parameter models: 27 GB of GPU memory (14 GB in reduced mode), about 86 GB of downloads. Rent the ARENA 40+GB template for it.",
       prep: "Choosing Linear Probes? Accept the two Meta licences in section 3 a week ahead. Its datasets download by themselves on the first run.",
       nb: [["1.3.1 Linear Probes", "chapter1_transformer_interp/exercises/part31_linear_probes/1.3.1_Linear_Probes_exercises.ipynb"], ["1.4.1 IOI", "chapter1_transformer_interp/exercises/part41_indirect_object_identification/1.4.1_Indirect_Object_Identification_exercises.ipynb"], ["1.5.2 Grokking", "chapter1_transformer_interp/exercises/part52_grokking_and_modular_arithmetic/1.5.2_Grokking_%26_Modular_Arithmetic_exercises.ipynb"], ["1.5.3 OthelloGPT", "chapter1_transformer_interp/exercises/part53_othellogpt/1.5.3_OthelloGPT_exercises.ipynb"]], colabNote: "IOI, Grokking, OthelloGPT: free tier. Linear Probes: Pro, or rent a GPU." },
     { n: 5, title: "[2.1] Intro to RL", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
@@ -879,7 +884,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       prep: "Each agent run is bounded, so a stuck agent stops by itself; keep the credit limit on your key anyway.",
       nb: [["3.4 LLM Agents", "chapter3_llm_evals/exercises/part4_llm_agents/3.4_LLM_Agents_exercises.ipynb"]], colabNote: "Free tier" },
     { n: 12, title: "[4.1] Emergent Misalignment, [4.2] Science of Misalignment, [4.4] Persona Vectors", laptop: "4.2 only", colab: "4.1 and 4.2 free; 4.4 Pro", colabTier: "mixed", vast: "c", keys: "OPENROUTER_API_KEY and HF_TOKEN",
-      detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The 48 GB template runs both as written; the 16 GB template runs both in reduced mode for less money, with slightly different numbers.",
+      detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The ARENA 40+GB template runs both as written; the 16 GB template runs both in reduced mode for less money, with slightly different numbers.",
       prep: "Put both keys in .env on the rented machine too. Accept the Gemma licences for 4.4 (section 3). In 4.2, use the replacement model names from section 3.",
       nb: [["4.1 Emergent Misalignment", "chapter4_alignment_science/exercises/part1_emergent_misalignment/4.1_Emergent_Misalignment_exercises.ipynb"], ["4.2 Science of Misalignment", "chapter4_alignment_science/exercises/part2_science_of_misalignment/4.2_Science_of_Misalignment_exercises.ipynb"], ["4.4 Persona Vectors", "chapter4_alignment_science/exercises/part4_persona_vectors/4.4_LLM_Psychology_%26_Persona_Vectors_exercises.ipynb"]], colabNote: "4.1 and 4.2: free tier. 4.4: Pro, or rent a GPU." }
   ];
