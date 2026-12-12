@@ -549,17 +549,13 @@ code .env</pre></div>
       <div class="rules">
         <div class="rule">
           <span class="big">CUDA 13.0 or newer</span>
-          <p>The course's PyTorch is built for CUDA 13, which needs an NVIDIA driver from the 580 series or newer. Vast shows each offer's <b>CUDA</b> number: the newest version its driver supports. Below 13.0, everything installs but the GPU is invisible to PyTorch.</p>
-        </div>
-        <div class="rule">
-          <span class="big">RTX 30-series or newer</span>
-          <p>CUDA 13 no longer supports older GPUs, even on a new driver. Rent an <b>Ampere or newer</b> card: RTX 3060 to 5090, RTX A4000 to A6000, A10, A40, A100, L4, L40S, H100. <b>Avoid</b> V100, P100, Titan V, GTX 10-series (they fail with "no kernel image"), RTX 20-series or T4 (they lack the bf16 support that week 8 and week 12 use), and the CMP 170HX and A16 (cut-down cards that the templates cannot hide).</p>
+          <p>The course's PyTorch is built for CUDA 13, which needs an NVIDIA driver from the 580 series or newer.</p>
         </div>
       </div>
-      <p class="hint">The templates below apply both rules for you. Sources: NVIDIA's CUDA 13 architecture notes, PyTorch's CUDA 13 build notes, and the course's <code>requirements.txt</code>.</p>
+      <p class="hint">The templates below show only machines that meet it.</p>
 
       <h3>Three templates: pick by week</h3>
-      <p class="prose">A template is a saved set of Vast settings: the system image, the disk size, and filters that hide every machine breaking the two rules above. Open the one your week needs, and Vast shows only suitable machines.</p>
+      <p class="prose">A template is a saved set of Vast settings: the system image, the disk size, and filters that hide unsuitable machines. Open the one your week needs, and Vast shows only suitable machines.</p>
       <div class="tpls" id="tpls"></div>
 
       <ol class="steps">
@@ -618,7 +614,7 @@ cd ARENA_materials
           <p>Then activate the environment and check it. New terminals on this machine activate it by themselves from now on.</p>
           <div class="code"><span class="where">Same terminal, inside ARENA_materials</span><pre>source .venv/bin/activate
 python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE: see Troubleshooting')"</pre></div>
-          <p>The check must print <code>arena_lib OK</code> and your GPU's name. If it says <code>NONE</code>, the machine breaks one of the two rules: destroy it and rent another (<a href="#trouble">Troubleshooting</a>).</p>
+          <p>The check must print <code>arena_lib OK</code> and your GPU's name. If it says <code>NONE</code>, the machine's driver is too old for CUDA 13: destroy it and rent another (<a href="#trouble">Troubleshooting</a>).</p>
           <p>If the Explorer on the left shows no folder yet, click <b>Open Folder</b> and keep the default, <code>/root</code>: the course is in <code>ARENA_materials</code> inside it, and the installer has told VS Code to use the course's environment there. VS Code offers to install the Python and Jupyter extensions <b>on the remote machine</b>: accept. They are separate from the copies on your laptop.</p>
         </div></li>
         <li><div>
