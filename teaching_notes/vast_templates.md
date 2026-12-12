@@ -4,20 +4,70 @@ Participants rent GPUs only on Vast.ai. Three templates cover every GPU week. Th
 instructor's Vast account; each one's share link is in `SETUP_GUIDE.html` (the `VAST_TEMPLATE_LINKS`
 object near the top of its script).
 
-## Why these filters
+## Extra Filters: paste exactly this into each template
+
+The console's Extra Filters field takes space-separated conditions such as `gpu_ram>=15000`. Paste the
+whole line for each template, replacing what is there:
+
+ARENA 16GB
+
+```
+cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=15000 disk_space>=80
+```
+
+ARENA 24GB
+
+```
+cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=23000 disk_space>=100
+```
+
+ARENA 40+GB
+
+```
+cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=39000 disk_space>=200
+```
+
+After saving, check on the search page with the template selected: every offer's CUDA number should
+read 13.0 or more, and every GPU should have at least the template's memory.
+
+## Why the first version did not filter
+
+The console turns that text into the stored filters with its own small parser (read from the console's
+JavaScript on 2026-12-12). Unlike the `vastai` command-line tool, it **does not translate field names or
+units**, and it only knows the operators `>=`, `<=`, `=`, `>`, `<` and `in [...]`:
+
+| What | Correct in the console | What went wrong |
+|---|---|---|
+| Driver's CUDA version | `cuda_max_good>=13.0` | `cuda_vers` is a CLI-only alias: stored as-is, then ignored by the search |
+| GPU memory | `gpu_ram>=15000` (megabytes) | `gpu_ram>=15` was read as 15 MB and let 6 GB cards through |
+| Reliability | `reliability2>=0.98` | `reliability` is a CLI-only alias |
+| x86_64 hosts only | `cpu_arch in [amd64]` (spaces around `in`) | |
+| Excluding a card | not possible: there is no `notin` or `!=` | |
+
+How it was checked: the three lines above, and the original one, were run through the console's own
+parser code and the result sent to Vast's offer search (`/api/v0/bundles/`). The original reproduced
+the problem (CUDA 12.7 hosts, 6 GB cards); with the lines above every offer met every condition.
+
+The memory thresholds sit just under the cards' real sizes, because Vast reports them in MB minus a
+little: 16 GB cards show 15,352 to 16,380, 24 GB cards about 24,576, and the A100 40 GB shows 40,960.
+
+## Why these conditions
 
 - **CUDA 13.0 or newer.** `install_uv.sh` installs PyTorch from PyPI, and `requirements.txt` asks for
   `torch>=2.11`, which PyPI builds against CUDA 13 (torch 2.15 on Linux pulls CUDA runtime 13.2). CUDA 13
-  needs an NVIDIA driver from the 580 series or newer. Vast's "CUDA" number is the newest CUDA version
-  the host's driver supports, so it must read 13.0 or more. On an older driver everything installs, but
+  needs an NVIDIA driver from the 580 series or newer. Vast's CUDA number (`cuda_max_good`) is the newest
+  CUDA version the host's driver supports. On an older driver everything installs, but
   `torch.cuda.is_available()` is False.
-- **Ampere or newer (compute capability 8.0).** CUDA 13 and PyTorch's CUDA 13 wheels dropped Maxwell,
-  Pascal and Volta (V100, P100, Titan V, GTX 10-series): such a card can show CUDA 13.0 on Vast and still
-  fail with "no kernel image is available". Turing (RTX 20-series, T4) still runs, but has no hardware
-  bf16, which RLVR (2.4.2) and the chapter 4 models use.
-- **x86_64 hosts only, and no CMP 170HX, A16 or GB10.** The CMP 170HX is a mining card (crippled compute,
-  slow bus); the A16 is a virtualisation board of small, slow GPUs; the GB10 is an ARM machine, and the
-  course has only been installed and run on x86_64.
+- **Ampere or newer (`compute_cap>=800`).** CUDA 13 and PyTorch's CUDA 13 wheels dropped Maxwell, Pascal
+  and Volta (V100, P100, Titan V, GTX 10-series): such a card can show CUDA 13.0 on Vast and still fail
+  with "no kernel image is available". Turing (RTX 20-series, T4) still runs, but has no hardware bf16,
+  which RLVR (2.4.2) and the chapter 4 models use.
+- **x86_64 only (`cpu_arch in [amd64]`).** The course has only been installed and run on x86_64; this
+  also removes the ARM-based GB10.
+- **Two cards the filters cannot exclude:** the CMP 170HX (a mining card: crippled compute, slow bus) and
+  the A16 (a virtualisation board of small, slow GPUs). No compute or bandwidth threshold separates them
+  from real cards (the A16 reports more compute than an RTX A4000), so the guide tells participants to
+  skip offers with those names.
 - **One GPU, verified host, reliability at least 0.98, 200 Mb/s download** keeps out flaky offers and
   slow model downloads.
 
@@ -26,59 +76,17 @@ Sources: NVIDIA, "Navigating GPU architecture support" (CUDA 13 drops CC below 7
 Blackwell); `upstream/main:requirements.txt` header; RLVR's `has_native_bf16()` warning ("needs Ampere or
 newer").
 
-## The filter format (what went wrong the first time)
-
-A template's **Extra Filters** are stored as JSON in the names and units of Vast's search API, which
-differ from the `vastai search offers` command-line syntax:
-
-| What | Correct in Extra Filters (JSON) | CLI syntax, ignored or wrong in JSON |
-|---|---|---|
-| Driver's CUDA version | `"cuda_max_good": {"gte": 13.0}` | `cuda_vers>=13.0` is silently ignored |
-| GPU memory | `"gpu_ram": {"gte": 15000}`, in **MB** | `gpu_ram>=15` means 15 MB and filters nothing |
-| Compute capability | `"compute_cap": {"gte": 800}` (capability x 100) | same name |
-| Reliability | `"reliability2": {"gte": 0.98}` | `reliability>0.98` |
-| Exclude a value | `"gpu_name": {"notin": [...]}` | `nin` is rejected with HTTP 400 |
-
-Each row was checked on 2026-12-12 by sending the filter to Vast's offer search (`/api/v0/bundles/`) and
-reading the returned offers: with `cuda_vers` the results still included CUDA 12.4 hosts, with
-`gpu_ram >= 15` they still included 3 GB cards; with the JSON below every result met every filter.
-Vast's own public templates store their filters the same way, for example
-`{"cuda_max_good": {"gte": 12.4}}`.
-
 ## The three templates
 
 | | ARENA 16GB | ARENA 24GB | ARENA 40+GB |
 |---|---|---|---|
 | For | Week 2 (optional), week 12 in reduced mode, most optional chapter 1 and 4 modules | Week 8 (RLHF + RLVR at full size), 1.3.2-1.3.4 | Week 4 Linear Probes, week 12 at full size (4.1 and 4.4) |
 | Disk Space | 80 GB | 100 GB | 200 GB |
-| Cheapest offers on 2026-12-12 | RTX A4000 $0.09/h, RTX 4060 Ti, RTX 5060 Ti $0.11/h | RTX 3090 $0.18/h, L4 $0.22/h, RTX 3090 Ti | A100 PCIe $0.33/h, L40 $0.47/h, A100 SXM4 / RTX A6000 $0.51/h |
+| Cheapest offers on 2026-12-12 | RTX A4000 $0.09/h, RTX 4070S Ti $0.12/h | RTX 3090 / 3090 Ti $0.22/h | A100 PCIe $0.33/h, A100 SXM4 $0.41/h |
 
 GPU memory figures per module come from learn.arena.education/system-requirements (measured on an RTX
 A4000). Every module detects small cards and switches to a reduced mode that fits 16 GB, at the cost of
 slightly different results; the 24 and 40+ GB templates run them as written.
-
-### Extra Filters, to paste as they are
-
-ARENA 16GB:
-
-```json
-{"cuda_max_good": {"gte": 13.0}, "compute_cap": {"gte": 800}, "gpu_ram": {"gte": 15000}, "num_gpus": {"eq": 1}, "disk_space": {"gte": 80}, "cpu_arch": {"in": ["amd64"]}, "gpu_name": {"notin": ["CMP 170HX", "A16", "GB10"]}, "verified": {"eq": true}, "reliability2": {"gte": 0.98}, "inet_down": {"gte": 200}}
-```
-
-ARENA 24GB:
-
-```json
-{"cuda_max_good": {"gte": 13.0}, "compute_cap": {"gte": 800}, "gpu_ram": {"gte": 23000}, "num_gpus": {"eq": 1}, "disk_space": {"gte": 100}, "cpu_arch": {"in": ["amd64"]}, "gpu_name": {"notin": ["CMP 170HX", "A16", "GB10"]}, "verified": {"eq": true}, "reliability2": {"gte": 0.98}, "inet_down": {"gte": 200}}
-```
-
-ARENA 40+GB:
-
-```json
-{"cuda_max_good": {"gte": 13.0}, "compute_cap": {"gte": 800}, "gpu_ram": {"gte": 39000}, "num_gpus": {"eq": 1}, "disk_space": {"gte": 200}, "cpu_arch": {"in": ["amd64"]}, "gpu_name": {"notin": ["CMP 170HX", "A16", "GB10"]}, "verified": {"eq": true}, "reliability2": {"gte": 0.98}, "inet_down": {"gte": 200}}
-```
-
-The memory thresholds sit just under the cards' real sizes, because Vast reports them in MiB minus a
-little: 16 GB cards show 15,352 to 16,380, 24 GB cards about 24,576, and the A100 40 GB shows 40,960.
 
 ### Common to all three
 
@@ -98,24 +106,16 @@ little: 16 GB cards show 15,352 to 16,380, 24 GB cards about 24,576, and the A10
   (docs.vast.ai SSH guide, "Tmux"). The libraries are what OpenCV and the MuJoCo video recorder need.
 - Visibility: private is fine; a shared link still works for others.
 
-## Editing them in the web console
-
-1. Go to https://cloud.vast.ai/templates/, "My Templates", and click the pencil on the template.
-2. Replace the whole **Extra Filters** content with that template's JSON above.
-3. Save. Then check: on the search page, with the template selected, every offer's CUDA number should be
-   13.0 or more and every GPU should meet the template's memory.
-4. On the template card, click the three dots (bottom right) and choose **Copy template link** (fixed
-   to this exact version) or **Copy referral link** (always the newest template with this name). A
-   template link changes when you save an edit: copy the new one into the guide.
-
 ## Share links (in the guide's `VAST_TEMPLATE_LINKS`)
 
 - ARENA 16GB: https://cloud.vast.ai?ref_id=869476&template_id=4a736cdcc866794194a157fd14a25684
 - ARENA 24GB: https://cloud.vast.ai?ref_id=869476&template_id=799165b4da60c2c20a237936f2092052
 - ARENA 40+GB: https://cloud.vast.ai?ref_id=869476&template_id=1c3711f552046cce77c174e94a1efb02
 
-These are the links from 2026-12-12, before the filter fix. If you used **Copy template link** and then
-edit a template, its link moves to the new version: replace it here and in the guide.
+These are the links from 2026-12-12, before the filter fix. Vast pins a "template link" to one saved
+version, so after you save the new filters, copy each template's link again (template card, three dots).
+**Copy referral link** is the better choice: it always opens your newest template with that name, so
+later edits need no new link.
 
 ## Test once
 

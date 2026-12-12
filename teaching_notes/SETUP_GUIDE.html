@@ -574,7 +574,7 @@ WANDB_MODE=offline</pre></div>
         </div>
         <div class="rule">
           <span class="big">RTX 30-series or newer</span>
-          <p>CUDA 13 no longer supports older GPUs, even on a new driver. Rent an <b>Ampere or newer</b> card: RTX 3060 to 5090, RTX A4000 to A6000, A10, A40, A100, L4, L40S, H100. <b>Avoid</b> V100, P100, Titan V, GTX 10-series (they fail with "no kernel image"), and RTX 20-series or T4 (they lack the bf16 support that week 8 and week 12 use).</p>
+          <p>CUDA 13 no longer supports older GPUs, even on a new driver. Rent an <b>Ampere or newer</b> card: RTX 3060 to 5090, RTX A4000 to A6000, A10, A40, A100, L4, L40S, H100. <b>Avoid</b> V100, P100, Titan V, GTX 10-series (they fail with "no kernel image"), RTX 20-series or T4 (they lack the bf16 support that week 8 and week 12 use), and the CMP 170HX and A16 (cut-down cards that the templates cannot hide).</p>
         </div>
       </div>
       <p class="hint">The templates below apply both rules for you. Sources: NVIDIA's CUDA 13 architecture notes, PyTorch's CUDA 13 build notes, and the course's <code>requirements.txt</code>.</p>
@@ -602,7 +602,7 @@ cat ~/.ssh/arena_key.pub</pre></div>
           <h3>Rent a machine from the template</h3>
           <ul>
             <li>Open the template for your week (above). Vast's search page opens with the template selected and its filters applied.</li>
-            <li>Sort by price, and prefer offers with a high reliability and a download speed above 200 Mbps. Check the offer's <b>CUDA</b> number reads 13.0 or more.</li>
+            <li>Sort by price and pick a cheap offer. Skip any named <b>CMP 170HX</b> or <b>A16</b>: they are cut-down cards the template cannot hide. Check the offer's <b>CUDA</b> number reads 13.0 or more.</li>
             <li>Choose <b>Rent</b>, then open <b>Instances</b> and wait for the status to read <b>Running</b> (a few minutes while the image downloads).</li>
           </ul>
           <p>Offers come and go; GPU availability has been tight lately. If nothing matches, try again an hour later, or use the next template up.</p>
