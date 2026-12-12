@@ -24,7 +24,7 @@ cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=tru
 AISM ARENA 40+GB (cards of 40 to 80 GB)
 
 ```
-cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=39000 gpu_ram<=82000 disk_space>=200
+cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=39000 gpu_ram<=82000 disk_space>=200 pci_gen>=3
 ```
 
 After saving, check on the search page with the template selected: every offer's CUDA number should
@@ -75,10 +75,14 @@ range; each line above was checked that way against Vast's search.
   which RLVR (2.4.2) and the chapter 4 models use.
 - **x86_64 only (`cpu_arch in [amd64]`).** The course has only been installed and run on x86_64; this
   also removes the ARM-based GB10.
-- **Two cards the filters cannot exclude:** the CMP 170HX (a mining card: crippled compute, slow bus) and
-  the A16 (a virtualisation board of small, slow GPUs). No compute or bandwidth threshold separates them
-  from real cards (the A16 reports more compute than an RTX A4000), so the guide tells participants to
-  skip offers with those names.
+- **CMP 170HX (40+GB template only): hidden with `pci_gen>=3`.** It is a mining card with crippled
+  compute, and it showed up among the cheapest 40+GB offers. Every CMP 170HX offer sat on a PCIe 2 mining
+  rig, and no other card in that template did, so `pci_gen>=3` removes them and nothing else (checked
+  against the live search on 2026-12-12, added to the template the same day). Do not add it to the 16GB
+  template: some RTX A4000 offers there are on PCIe 2 hosts.
+- **A16: not excluded.** It is a virtualisation board of small, slow GPUs that reports more compute than
+  an RTX A4000, so no threshold separates it. It is rare and not among the cheap offers (1 of 64 offers in
+  the 16GB template, 41st by price, on 2026-12-12). The guide no longer warns about either card.
 - **One GPU, verified host, reliability at least 0.98, 200 Mb/s download** keeps out flaky offers and
   slow model downloads.
 
