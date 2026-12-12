@@ -415,7 +415,7 @@ git push</pre></div>
           <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>git pull --no-rebase --no-edit upstream main
 git push
 ./install_uv.sh --platform local</pre></div>
-          <p>On a rented machine the last line is <code>./install_uv.sh --platform vastai</code>. If the pull stops with "Your local changes would be overwritten", see <a href="#trouble">Troubleshooting</a>.</p>
+          <p>Do this on your own computer; a rented machine gets the new material from your fork (section 5). If the pull stops with "Your local changes would be overwritten", see <a href="#trouble">Troubleshooting</a>.</p>
         </div></li>
       </ol>
 
@@ -599,6 +599,11 @@ cat ~/.ssh/arena_key.pub</pre></div>
           <p>The last command prints one long line starting with <code>ssh-ed25519</code>. Copy the whole line, open <a href="https://cloud.vast.ai/manage-keys/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/manage-keys</a>, and add it as a new SSH key. Vast copies account keys onto a machine only when the machine is created: add the key first, then rent.</p>
         </div></li>
         <li><div>
+          <h3>Bring your fork up to date</h3>
+          <p>The rented machine copies your fork, so make sure your fork has the latest course material first. Open <code>github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials</code>. If the page says your branch is "behind", click <b>Sync fork</b>, then <b>Update branch</b>. If it says "up to date", there is nothing to do.</p>
+          <p class="hint">Never choose <b>Discard commits</b> if GitHub offers it: that deletes the answers you have saved to your fork.</p>
+        </div></li>
+        <li><div>
           <h3>Rent a machine from the template</h3>
           <ul>
             <li>Sign in to Vast first, then open the template for your week (above). Vast's search page opens with the template's name at the top and its filters applied. If it says "No template selected", you opened the link before signing in: open it again.</li>
@@ -624,13 +629,12 @@ cat ~/.ssh/arena_key.pub</pre></div>
         </div></li>
         <li><div>
           <h3>Install the course on the rented machine</h3>
-          <p>In the remote window open <b>Terminal &gt; New Terminal</b>, replace <code>Your Name</code> and <code>you@example.com</code> in the first two lines, and paste the whole block. About 5 minutes. Your fork comes with every <code>answers.py</code> you have pushed so far.</p>
+          <p>In the remote window open <b>Terminal &gt; New Terminal</b>, replace <code>Your Name</code> and <code>you@example.com</code> in the first two lines, and paste the whole block. About 5 minutes. Your fork brings the latest course material (step 3) and every <code>answers.py</code> you have pushed so far.</p>
           <div class="code"><span class="where">Terminal on the rented machine</span><pre>git config --global user.name "Your Name"
 git config --global user.email "you@example.com"
 cd ~
 git clone https://github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials.git
 cd ARENA_materials
-git remote add upstream https://github.com/ARENA-education/ARENA_materials.git
 ./install_uv.sh --platform vastai
 .venv/bin/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE: see Troubleshooting')"
 code -r ~/ARENA_materials</pre></div>
@@ -723,7 +727,7 @@ git push</pre></div>
           <ul><li>The key was added to Vast after the machine was created. Account keys reach only new machines: destroy it and rent again, or add the key through the instance card's SSH settings.</li><li>The <code>IdentityFile</code> line in your SSH config does not point at <code>arena_key</code>.</li><li>You pasted the private key into Vast. It needs the <code>.pub</code> line.</li></ul>
         </div></details>
         <details class="faq"><summary>Connection timed out, or "Could not establish connection" to the rented machine</summary><div>
-          <p>The machine is stopped, still starting, or its address changed. Check that it reads Running on the Instances page, copy the ssh command again, and update <code>HostName</code> and <code>Port</code> in your SSH config (section 5, step 4).</p>
+          <p>The machine is stopped, still starting, or its address changed. Check that it reads Running on the Instances page, copy the ssh command again, and update <code>HostName</code> and <code>Port</code> in your SSH config (section 5, step 5).</p>
         </div></details>
         <details class="faq"><summary>No offers appear when I open a template</summary><div>
           <p>Every suitable machine is rented right now. Try again in an hour, or open the next template up: its cards are bigger and cost more per hour, but they run everything the smaller one does.</p>
@@ -738,7 +742,7 @@ git push</pre></div>
           <p>You have not accepted that model's licence, or approval is still pending. Open the model's page on Hugging Face while signed in (section 3). Also check <code>HF_TOKEN</code> is set and copied into the chapters.</p>
         </div></details>
         <details class="faq"><summary><code>You must set your OpenRouter API key</code>, or a key reported missing</summary><div>
-          <p>The exercise did not find your <code>.env</code>. Run the copy line from section 3, check the key line, then restart the kernel. On a rented machine the file must be there too (section 5, step 7).</p>
+          <p>The exercise did not find your <code>.env</code>. Run the copy line from section 3, check the key line, then restart the kernel. On a rented machine the file must be there too (section 5, step 8).</p>
         </div></details>
         <details class="faq"><summary>API error 400 or 404: "not a valid model ID", "No endpoints found" or "no longer available"</summary><div>
           <p>The model named in the exercise has been retired. This is not your mistake. Look it up in <a href="#models">Model names for this course</a> (section 3) and use the replacement in your <code>answers.py</code>. If it is not listed, tell your instructor.</p>
