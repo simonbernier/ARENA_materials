@@ -996,9 +996,11 @@ git push</pre></div>
       : ok ? "The commands on this page now use " + name + "."
       : "That does not look like a GitHub username: letters, digits and hyphens only.";
     ghIn.dataset.ok = ok ? "1" : "";
-    if (ok) store("gh", raw);
+    if (ok) store("github-user", raw);
+    else if (!raw) { try { window.localStorage.removeItem("arena-setup.github-user"); } catch (e) { /* storage blocked */ } }
   }
-  const savedGH = store("gh");
+  try { window.localStorage.removeItem("arena-setup.gh"); } catch (e) { /* storage blocked */ }
+  const savedGH = store("github-user");
   if (savedGH) ghIn.value = savedGH;
   ghIn.addEventListener("input", renderGH);
   renderGH();
