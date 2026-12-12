@@ -502,12 +502,12 @@ code .env</pre></div>
     <section id="colab">
       <span class="eyebrow">Section 4</span>
       <h2>Colab</h2>
-      <p class="lede">Colab runs a week's notebook in your browser on Google's machines, with nothing to install. The free tier (a 16 GB T4 GPU) covers most weeks; the table says which need a paid plan.</p>
+      <p class="lede">Colab runs a week's notebook in your browser on Google's machines, with nothing to install. The free tier (a 16 GB T4 GPU) covers most weeks; the <a href="https://learn.arena.education/system-requirements/" target="_blank" rel="noopener noreferrer">system requirements</a> page says which need a paid plan.</p>
 
       <ol class="steps">
         <li><div>
           <h3>Open the week's notebook and save your own copy</h3>
-          <p>Use the links in the table below, or the "Colab: exercises" link at the top of the module's page. Then choose <b>File &gt; Save a copy in Drive</b> straight away: without that, your work is lost when the tab closes. To keep it in your fork instead, choose <b>File &gt; Save a copy in GitHub</b>, pick your <code>ARENA_materials</code> fork, and give it a path of its own such as <code>my_colab/week1.ipynb</code>.</p>
+          <p>Open the "Colab: exercises" link at the top of the module's page on <a href="https://learn.arena.education" target="_blank" rel="noopener noreferrer">learn.arena.education</a>. Then choose <b>File &gt; Save a copy in Drive</b> straight away: without that, your work is lost when the tab closes. To keep it in your fork instead, choose <b>File &gt; Save a copy in GitHub</b>, pick your <code>ARENA_materials</code> fork, and give it a path of its own such as <code>my_colab/week1.ipynb</code>.</p>
         </div></li>
         <li><div>
           <h3>Switch on the GPU</h3>
@@ -523,10 +523,6 @@ code .env</pre></div>
         </div></li>
       </ol>
 
-      <div class="scroll"><table>
-        <thead><tr><th>Week</th><th>Notebook</th><th>On Colab</th></tr></thead>
-        <tbody id="colab-table"></tbody>
-      </table></div>
 
       <div class="prose">
         <h3>Known Colab differences</h3>
@@ -803,57 +799,44 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       cards: "A100 40 or 80 GB, L40S, RTX A6000, H100 80 GB" }
   ];
 
-  const COLAB = "https://colab.research.google.com/github/ARENA-education/ARENA_materials/blob/main/";
   // laptop/colab/vast: short text for the table; colabTier: free | pro | mixed; vast: template id or ""
   const WEEKS = [
     { n: 1, title: "[0.2] CNNs & ResNets", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
       detail: "Runs on a laptop CPU in about 5 minutes; a GPU only speeds up the optional bonus (about 36 minutes per epoch on a CPU). Downloads about 150 MB.",
-      prep: "A short primer on einops and einsum helps, because this is the first module.",
-      nb: [["0.2 CNNs & ResNets", "chapter0_fundamentals/exercises/part2_cnns/0.2_CNNs_%26_ResNets_exercises.ipynb"]], colabNote: "Free tier" },
+      prep: "A short primer on einops and einsum helps, because this is the first module." },
     { n: 2, title: "[1.1] Transformer from Scratch", laptop: "Slow for training", colab: "Free", colabTier: "free", vast: "a", keys: "None",
       detail: "The training section needs a GPU: about 5 minutes on a 16 GB card (6.6 GB used) against about 3 hours on a laptop CPU. Free Colab is enough; or rent the AISM ARENA 16GB template for that section. Downloads about 600 MB.",
-      prep: "On Windows and macOS change num_proc=min(8, os.cpu_count()) to num_proc=None. Training curves draw inside the notebook: no Weights & Biases account needed.",
-      nb: [["1.1 Transformer from Scratch", "chapter1_transformer_interp/exercises/part1_transformer_from_scratch/1.1_Transformer_from_Scratch_exercises.ipynb"]], colabNote: "Free tier, with the T4 GPU" },
+      prep: "On Windows and macOS change num_proc=min(8, os.cpu_count()) to num_proc=None. Training curves draw inside the notebook: no Weights & Biases account needed." },
     { n: 3, title: "[1.2] Intro to Mech Interp", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
       detail: "Small models; about 3 minutes on a laptop CPU, 6.2 GB on a GPU. Downloads about 740 MB.",
-      prep: "Start with a fresh kernel.",
-      nb: [["1.2 Intro to Mech Interp", "chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/1.2_Intro_to_Mech_Interp_exercises.ipynb"]], colabNote: "Free tier" },
+      prep: "Start with a fresh kernel." },
     { n: 4, title: "Choose one: Linear Probes, IOI, Grokking, OthelloGPT", laptop: "IOI, Grokking, OthelloGPT", colab: "Free (Linear Probes: Pro)", colabTier: "mixed", vast: "c", keys: "Linear Probes only: HF_TOKEN and Meta licences",
       detail: "IOI (about 17 minutes on a CPU), Grokking and OthelloGPT (about 5 minutes each) run on a laptop or free Colab. Linear Probes loads 13-billion and 8-billion parameter models: 27 GB of GPU memory (14 GB in reduced mode), about 86 GB of downloads. Rent the AISM ARENA 40+GB template for it.",
-      prep: "Choosing Linear Probes? Accept the two Meta licences in section 3 a week ahead. Its datasets download by themselves on the first run.",
-      nb: [["1.3.1 Linear Probes", "chapter1_transformer_interp/exercises/part31_linear_probes/1.3.1_Linear_Probes_exercises.ipynb"], ["1.4.1 IOI", "chapter1_transformer_interp/exercises/part41_indirect_object_identification/1.4.1_Indirect_Object_Identification_exercises.ipynb"], ["1.5.2 Grokking", "chapter1_transformer_interp/exercises/part52_grokking_and_modular_arithmetic/1.5.2_Grokking_%26_Modular_Arithmetic_exercises.ipynb"], ["1.5.3 OthelloGPT", "chapter1_transformer_interp/exercises/part53_othellogpt/1.5.3_OthelloGPT_exercises.ipynb"]], colabNote: "IOI, Grokking, OthelloGPT: free tier. Linear Probes: Pro, or rent a GPU." },
+      prep: "Choosing Linear Probes? Accept the two Meta licences in section 3 a week ahead. Its datasets download by themselves on the first run." },
     { n: 5, title: "[2.1] Intro to RL", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
       detail: "No GPU needed; every cell finishes in seconds.",
-      prep: "If you do the optional bandits section, put it in a separate file.",
-      nb: [["2.1 Intro to RL", "chapter2_rl/exercises/part1_intro_to_rl/2.1_Intro_to_RL_exercises.ipynb"]], colabNote: "Free tier, no GPU needed" },
+      prep: "If you do the optional bandits section, put it in a separate file." },
     { n: 6, title: "[2.2.1] DQN and [2.2.2] VPG", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None (Weights & Biases optional)",
       detail: "No GPU needed; training takes a minute or two.",
-      prep: "Set use_wandb=False in the main DQN run unless you have a Weights & Biases account.",
-      nb: [["2.2.1 DQN", "chapter2_rl/exercises/part21_dqn/2.2.1_DQN_exercises.ipynb"], ["2.2.2 VPG", "chapter2_rl/exercises/part22_vpg/2.2.2_VPG_exercises.ipynb"]], colabNote: "Free tier, no GPU needed" },
+      prep: "Set use_wandb=False in the main DQN run unless you have a Weights & Biases account." },
     { n: 7, title: "[2.3.2] Goal Misgeneralisation", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
       detail: "Under 1 GB of GPU memory; training takes about 13 minutes on a laptop CPU, under a minute on a GPU.",
-      prep: "Read the short 'Whirlwind tour of PPO' on the [2.3] PPO page first.",
-      nb: [["2.3.2 Goal Misgeneralisation", "chapter2_rl/exercises/part32_goal_misgen/2.3.2_Goal_Misgeneralisation_exercises.ipynb"]], colabNote: "Free tier" },
+      prep: "Read the short 'Whirlwind tour of PPO' on the [2.3] PPO page first." },
     { n: 8, title: "[2.4.1] RLHF and [2.4.2] RLVR", laptop: "No", colab: "RLHF free; RLVR Pro", colabTier: "mixed", vast: "b", keys: "None",
       detail: "RLHF uses 13 GB of GPU memory (5.4 GB in reduced mode); RLVR uses 16 GB (9.9 GB reduced) and needs an RTX 30-series or newer card for bf16. One 24 GB machine runs both at full size in about 10 minutes of compute.",
-      prep: "Do RLHF first. Stop the RLVR playground before you start training.",
-      nb: [["2.4.1 RLHF", "chapter2_rl/exercises/part4_rlhf/2.4.1_RLHF_exercises.ipynb"], ["2.4.2 RLVR", "chapter2_rl/exercises/part42_rlvr/2.4.2_RLVR_exercises.ipynb"]], colabNote: "RLHF: free tier. RLVR: Pro recommended (the T4 has no bf16), or rent a GPU." },
+      prep: "Do RLHF first. Stop the RLVR playground before you start training." },
     { n: 9, title: "[3.1] Intro to Evals and [3.2] Dataset Generation", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls only. A full run of the solutions costs about $0.25 for both modules.",
-      prep: "Finish section 3 first, with the OpenRouter key from your instructor.",
-      nb: [["3.1 Intro to Evals", "chapter3_llm_evals/exercises/part1_intro_to_evals/3.1_Intro_to_Evals_exercises.ipynb"], ["3.2 Dataset Generation", "chapter3_llm_evals/exercises/part2_dataset_generation/3.2_Dataset_Generation_exercises.ipynb"]], colabNote: "Free tier, once the key is in Colab secrets" },
+      prep: "Finish section 3 first, with the OpenRouter key from your instructor." },
     { n: 10, title: "[3.3] Running Evals with Inspect", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls only; a full run costs a few cents. Keep sample counts small when you experiment.",
-      prep: "Optional: the Inspect AI extension for VS Code shows evaluation logs.",
-      nb: [["3.3 Running Evals with Inspect", "chapter3_llm_evals/exercises/part3_running_evals_with_inspect/3.3_Running_Evals_with_Inspect_exercises.ipynb"]], colabNote: "Free tier; log viewing needs the bundle command" },
+      prep: "Optional: the Inspect AI extension for VS Code shows evaluation logs." },
     { n: 11, title: "[3.4] LLM Agents", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls plus Wikipedia lookups; about $1 for a full run.",
-      prep: "Each agent run is bounded, so a stuck agent stops by itself. The course pays for these calls: keep runs small while you experiment.",
-      nb: [["3.4 LLM Agents", "chapter3_llm_evals/exercises/part4_llm_agents/3.4_LLM_Agents_exercises.ipynb"]], colabNote: "Free tier" },
+      prep: "Each agent run is bounded, so a stuck agent stops by itself. The course pays for these calls: keep runs small while you experiment." },
     { n: 12, title: "[4.1] Emergent Misalignment, [4.2] Science of Misalignment, [4.4] Persona Vectors", laptop: "4.2 only", colab: "4.1 and 4.2 free; 4.4 Pro", colabTier: "mixed", vast: "c", keys: "OPENROUTER_API_KEY and HF_TOKEN",
       detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The AISM ARENA 40+GB template runs both as written; the AISM ARENA 16GB template runs both in reduced mode for less money, with slightly different numbers.",
-      prep: "Put both keys in .env on the rented machine too. Accept the Gemma licences for 4.4 (section 3). A few models named in 4.2 have been retired: your instructor will give you replacements before week 12.",
-      nb: [["4.1 Emergent Misalignment", "chapter4_alignment_science/exercises/part1_emergent_misalignment/4.1_Emergent_Misalignment_exercises.ipynb"], ["4.2 Science of Misalignment", "chapter4_alignment_science/exercises/part2_science_of_misalignment/4.2_Science_of_Misalignment_exercises.ipynb"], ["4.4 Persona Vectors", "chapter4_alignment_science/exercises/part4_persona_vectors/4.4_LLM_Psychology_%26_Persona_Vectors_exercises.ipynb"]], colabNote: "4.1 and 4.2: free tier. 4.4: Pro, or rent a GPU." }
+      prep: "Put both keys in .env on the rented machine too. Accept the Gemma licences for 4.4 (section 3). A few models named in 4.2 have been retired: your instructor will give you replacements before week 12." }
   ];
 
   function store(key, value) {
@@ -941,19 +924,13 @@ git pull --no-rebase --no-edit upstream main</pre></div>
   const savedWeek = Number(store("week"));
   showWeek(savedWeek >= 1 && savedWeek <= 12 ? savedWeek : 1);
 
-  const weekTable = document.getElementById("week-table"), colabTable = document.getElementById("colab-table");
+  const weekTable = document.getElementById("week-table");
   WEEKS.forEach(function (w) {
     weekTable.appendChild(el("tr", {}, [
       el("td", { "class": "num", text: String(w.n) }), el("td", { text: w.title }), el("td", { text: w.laptop }),
       el("td", {}, [el("span", { "class": "pill " + PILLS[w.colabTier][0], text: PILLS[w.colabTier][1] })]),
       el("td", { text: w.vast ? tplById(w.vast).name : "–" }), el("td", { text: w.keys })
     ]));
-    const links = el("td");
-    w.nb.forEach(function (pair, i) {
-      if (i) links.appendChild(el("br"));
-      links.appendChild(el("a", { href: COLAB + pair[1], target: "_blank", rel: "noopener noreferrer", text: pair[0] }));
-    });
-    colabTable.appendChild(el("tr", {}, [el("td", { "class": "num", text: String(w.n) }), links, el("td", { text: w.colabNote })]));
   });
 
   /* ---- copy buttons ---- */
