@@ -698,7 +698,7 @@ git push</pre></div>
           <p>Install the tools from section 1, step 1, then run the installer again.</p>
         </div></details>
         <details class="faq"><summary>The check says <code>GPU: NONE</code> on a rented machine, or "The NVIDIA driver on your system is too old"</summary><div>
-          <p>The machine's driver supports a CUDA version below 13.0, so PyTorch cannot use its GPU. Run <code>nvidia-smi</code>: the top line shows "CUDA Version". Below 13.0, destroy the machine and rent one from a template (section 5), which hides such offers.</p>
+          <p>The machine's driver supports a CUDA version below 13.0, so PyTorch cannot use its GPU. Run <code>nvidia-smi</code> and read <b>Driver Version</b> on its first lines: CUDA 13 needs 580 or higher. Below that, destroy the machine and rent one from a template (section 5), which hides such offers.</p>
         </div></details>
         <details class="faq"><summary><code>CUDA error: no kernel image is available for execution on the device</code></summary><div>
           <p>The GPU is too old for the course's PyTorch (a V100, P100, Titan V or GTX 10-series). Destroy the machine and rent an RTX 30-series or newer card (section 5).</p>
@@ -737,7 +737,7 @@ git push</pre></div>
           <p>Restart the kernel first: memory from earlier cells is often still held. If it returns, the module needs a bigger card than you rented (see the week card at the top), or another program is using the card. <code>nvidia-smi</code> shows what is running.</p>
         </div></details>
         <details class="faq"><summary><code>No space left on device</code> on a rented machine</summary><div>
-          <p>Downloaded models filled the disk. See what is there with <code>du -sh ${HF_HOME:-~/.cache/huggingface}/hub/*</code> (on Vast the models usually live in <code>/workspace/.hf_home</code>) and delete model folders you have finished with. The disk cannot be enlarged: for the next rental, use the template your week names.</p>
+          <p>Downloaded models filled the disk. See what is there with <code>du -sh ${HF_HOME:-~/.cache/huggingface}/hub/*</code> and delete model folders you have finished with. The disk cannot be enlarged: for the next rental, use the template your week names.</p>
         </div></details>
         <details class="faq"><summary><code>403</code> or "Access to model ... is restricted" / "gated repo"</summary><div>
           <p>You have not accepted that model's licence, or approval is still pending. Open the model's page on Hugging Face while signed in (section 3). Also check <code>HF_TOKEN</code> is set, with the check line in section 3.</p>

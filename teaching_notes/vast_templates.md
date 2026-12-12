@@ -103,9 +103,10 @@ slightly different results; the 24 and 40+ GB templates run them as written.
 ### Common to all three
 
 - Image Path:Tag: `vastai/base-image:cuda-13.0.3-auto` (Vast's base image on CUDA 13.0, so it runs on
-  any host that passes the CUDA filter). The Vast machine used for the November tests had sudo, uv and
-  `HF_HOME=/workspace/.hf_home` preinstalled; confirm this image does too in the test rental below
-  (`install_uv.sh --platform vastai` needs sudo).
+  any host that passes the CUDA filter). Checked on an RTX A4000 rented from AISM ARENA 16GB on 2026-12-12:
+  driver 615.71, 80 GB disk, `install_uv.sh --platform vastai` ran (so sudo works), new terminals open
+  with the course's `.venv` active and outside tmux, and `.env` loads from `ARENA_materials/.env`. `HF_HOME`
+  is not set on this image, so models download to `~/.cache/huggingface` on the same 80 GB disk.
 - Launch mode: **Interactive shell server, SSH**, with direct SSH connections.
 - On-start script (runs on every start, as root; harmless to repeat):
 
