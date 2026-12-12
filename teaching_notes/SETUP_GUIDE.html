@@ -206,7 +206,7 @@ body[data-os="linux"] [data-os]:not([data-os~="linux"]) { display: none !importa
     </ol>
     <div class="meter" aria-hidden="true"><i id="meter"></i></div>
     <small id="meter-text">0 of 6 setup steps done</small>
-    <small>Commands follow the system chosen in the top bar. Your ticks are saved in this browser only.</small>
+    <small>Showing commands for <b class="os-now">your system</b>. Wrong system? Pick yours in the bar at the top.</small>
   </nav>
 
   <main>
@@ -214,6 +214,10 @@ body[data-os="linux"] [data-os]:not([data-os~="linux"]) { display: none !importa
     <section id="start">
       <span class="eyebrow">Start here</span>
       <h1>Get your machine ready for the course</h1>
+      <div class="note warn">
+        <b>First, pick your system.</b>
+        <span>Choose <b>Windows</b>, <b>macOS</b> or <b>Linux</b> in the bar at the top of this page, for the computer you will work on. Every command in this guide changes to match it. Right now it shows commands for <b class="os-now">your system</b>.</span>
+      </div>
       <p class="lede">Do sections 1 to 3 before week 1: about 45 minutes. Section 4 (Colab) and section 5 (renting a GPU) can wait until the week that needs them.</p>
 
       <div class="prose">
@@ -849,6 +853,8 @@ git pull --no-rebase --no-edit upstream main</pre></div>
     document.querySelectorAll("[data-set-os]").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-set-os") === os));
     });
+    const label = { windows: "Windows", mac: "macOS", linux: "Linux" }[os];
+    document.querySelectorAll(".os-now").forEach(function (n) { n.textContent = label; });
     store("os", os);
   }
   document.querySelectorAll("[data-set-os]").forEach(function (b) {
