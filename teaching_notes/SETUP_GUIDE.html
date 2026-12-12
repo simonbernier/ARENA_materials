@@ -475,21 +475,20 @@ git push
           </table></div>
         </div></li>
         <li><div>
-          <h3>Put the keys in a <code>.env</code> file</h3>
-          <p>This opens a new file in VS Code. Paste the three lines below into it, put each key after its <code>=</code> sign (no quotes, no spaces), leave the keys you do not have empty, and save with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd>.</p>
-          <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>code .env</pre></div>
-          <div class="code"><span class="where">Contents of .env</span><pre>OPENROUTER_API_KEY=
-HF_TOKEN=
-WANDB_MODE=offline</pre></div>
+          <h3>Put the keys in <code>ARENA_materials/.env</code></h3>
+          <p>All your keys live in one file, <code>.env</code>, in the top folder of the course. Every module's setup cell reads it from there, whichever chapter you are in. The course ships a template for it, <code>.env.example</code>: copy it and open the copy. (<code>-n</code> means an existing <code>.env</code> is never overwritten, so this is safe to run again.)</p>
+          <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>cp -n .env.example .env
+code .env</pre></div>
+          <p>For each key you have, delete the <code># </code> at the start of its line and replace the dummy value with your key, with no quotes and no spaces. For example <code># OPENROUTER_API_KEY=sk-or-v1-...</code> becomes <code>OPENROUTER_API_KEY=sk-or-v1-</code> followed by your key. Leave the lines of keys you do not have as they are. No Weights &amp; Biases account? Add a line <code>WANDB_MODE=offline</code>. Save with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd>.</p>
+          <p class="hint">If you skip this step, the first module that needs a key creates <code>.env</code> from the same template and tells you which key is missing.</p>
         </div></li>
         <li><div>
-          <h3>Copy it to where the exercises read it</h3>
-          <p>Each chapter reads <code>.env</code> from its own <code>exercises</code> folder. The first line puts a copy in each; run it again whenever you change <code>.env</code>. The second line shows which keys are set, never their values.</p>
-          <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>for d in chapter*/exercises; do cp .env "$d/"; done
-.venv/Scripts/python -c "from dotenv import dotenv_values as d; v = d('chapter3_llm_evals/exercises/.env'); print({k: 'set' if x else 'EMPTY' for k, x in v.items()})"</pre></div>
-          <div class="code" data-os="mac linux"><span class="where">Terminal, inside ARENA_materials</span><pre>for d in chapter*/exercises; do cp .env "$d/"; done
-.venv/bin/python -c "from dotenv import dotenv_values as d; v = d('chapter3_llm_evals/exercises/.env'); print({k: 'set' if x else 'EMPTY' for k, x in v.items()})"</pre></div>
-          <p>Expected: <code>{'OPENROUTER_API_KEY': 'set', 'HF_TOKEN': 'set', 'WANDB_MODE': 'set'}</code>. Git ignores every <code>.env</code> file, so they never reach your fork.</p>
+          <h3>Check that the keys load</h3>
+          <p>This runs the same setup cell as module 4.4, which needs both keys. It shows whether each key is set, never its value; a missing key also prints a warning saying how to fix it.</p>
+          <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>.venv/Scripts/python -c "import os, arena_lib; arena_lib.setup('4.4'); print({k: 'set' if os.environ.get(k) else 'MISSING' for k in ['OPENROUTER_API_KEY', 'HF_TOKEN']})"</pre></div>
+          <div class="code" data-os="mac linux"><span class="where">Terminal, inside ARENA_materials</span><pre>.venv/bin/python -c "import os, arena_lib; arena_lib.setup('4.4'); print({k: 'set' if os.environ.get(k) else 'MISSING' for k in ['OPENROUTER_API_KEY', 'HF_TOKEN']})"</pre></div>
+          <p>Expected: <code>{'OPENROUTER_API_KEY': 'set', 'HF_TOKEN': 'set'}</code>. When you change <code>.env</code> later, re-run the setup cell of the module you are in: it reads the file again. Git ignores <code>.env</code>, so it never reaches your fork.</p>
+          <p class="hint">You need no copies in the chapter folders. If you made some with an earlier version of this guide, delete them with <code>rm -f chapter*/exercises/.env</code>: a copy in a chapter folder takes precedence over the main file, so an old key there would hide a new one.</p>
         </div></li>
       </ol>
 
@@ -644,10 +643,8 @@ python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version
         </div></li>
         <li><div>
           <h3>Bring your keys</h3>
-          <p>In a terminal <b>on your own computer</b> (not the remote window), inside <code>ARENA_materials</code>, copy your <code>.env</code> across. Then, in the remote terminal, spread it into the chapters as in section 3.</p>
+          <p>In a terminal <b>on your own computer</b> (not the remote window), inside <code>ARENA_materials</code>, copy your <code>.env</code> to the same place on the rented machine. That is all: every module there reads it from <code>ARENA_materials/.env</code>.</p>
           <div class="code"><span class="where">Terminal on your own computer, inside ARENA_materials</span><pre>scp .env arena:ARENA_materials/</pre></div>
-          <div class="code"><span class="where">Terminal on the rented machine</span><pre>cd ~/ARENA_materials
-for d in chapter*/exercises; do cp .env "$d/"; done</pre></div>
         </div></li>
         <li><div>
           <h3>Save your work, then stop or destroy the machine</h3>
@@ -743,10 +740,10 @@ git push</pre></div>
           <p>Downloaded models filled the disk. See what is there with <code>du -sh ${HF_HOME:-~/.cache/huggingface}/hub/*</code> (on Vast the models usually live in <code>/workspace/.hf_home</code>) and delete model folders you have finished with. The disk cannot be enlarged: for the next rental, use the template your week names.</p>
         </div></details>
         <details class="faq"><summary><code>403</code> or "Access to model ... is restricted" / "gated repo"</summary><div>
-          <p>You have not accepted that model's licence, or approval is still pending. Open the model's page on Hugging Face while signed in (section 3). Also check <code>HF_TOKEN</code> is set and copied into the chapters.</p>
+          <p>You have not accepted that model's licence, or approval is still pending. Open the model's page on Hugging Face while signed in (section 3). Also check <code>HF_TOKEN</code> is set, with the check line in section 3.</p>
         </div></details>
-        <details class="faq"><summary><code>You must set your OpenRouter API key</code>, or a key reported missing</summary><div>
-          <p>The exercise did not find your <code>.env</code>. Run the copy line from section 3, check the key line, then restart the kernel. On a rented machine the file must be there too (section 5, step 8).</p>
+        <details class="faq"><summary>"Missing API key(s) needed today", <code>You must set your OpenRouter API key</code>, or a key reported missing</summary><div>
+          <p>The setup cell did not find the key. Check that it is in <code>ARENA_materials/.env</code> (the top folder, next to <code>.env.example</code>), that you deleted the <code># </code> in front of its line, and that the dummy value is replaced. Then re-run the setup cell. If you have old copies in the chapter folders, delete them with <code>rm -f chapter*/exercises/.env</code>: they take precedence over the main file. On a rented machine the file must be there too (section 5, step 8).</p>
         </div></details>
         <details class="faq"><summary>API error 400 or 404: "not a valid model ID", "No endpoints found" or "no longer available"</summary><div>
           <p>The model named in the exercise has been retired. This is not your mistake. Look it up in <a href="#models">Model names for this course</a> (section 3) and use the replacement in your <code>answers.py</code>. If it is not listed, tell your instructor.</p>
@@ -758,7 +755,7 @@ git push</pre></div>
           <p>The agent read so many long pages that its conversation outgrew the model's limit, so Inspect stopped that run. Agent runs differ each time: run the cell again. If it keeps happening, lower <code>message_limit</code> in that task, for example from 80 to 40.</p>
         </div></details>
         <details class="faq"><summary><code>wandb: Enter your choice</code> or a Weights &amp; Biases login prompt</summary><div>
-          <p>Keep <code>WANDB_MODE=offline</code> in your <code>.env</code>, run the copy line from section 3, and restart the kernel. Or set <code>use_wandb=False</code> where the exercise offers it.</p>
+          <p>Add the line <code>WANDB_MODE=offline</code> to your <code>.env</code>, restart the kernel, and run the setup cell again. Or set <code>use_wandb=False</code> where the exercise offers it.</p>
         </div></details>
         <details class="faq"><summary><code>OSError: [WinError 1114]</code> ... <code>c10.dll</code> (Windows)</summary><div>
           <p>Another library loaded before PyTorch. Move <code>import torch as t</code> to the very top of your file, above <code>datasets</code>, <code>pandas</code>, <code>plotly</code> and <code>circuitsvis</code>, then restart the kernel.</p>
@@ -767,7 +764,7 @@ git push</pre></div>
           <p>Change <code>num_proc=8</code> (or <code>num_proc=min(8, os.cpu_count())</code>) to <code>num_proc=None</code> in that call and restart the kernel. Do not use <code>num_proc=1</code>: it still starts worker processes.</p>
         </div></details>
         <details class="faq"><summary><code>Expected all tensors to be on the same device</code>, or an operation "not implemented for MPS" (macOS)</summary><div>
-          <p>Add <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code> to your <code>.env</code>, run the copy line, and restart the kernel. If the device error remains, replace the <code>device = ...</code> line in the setup cell with <code>device = t.device("cpu")</code>.</p>
+          <p>Add <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code> to your <code>.env</code>, restart the kernel, and run the setup cell again. If the device error remains, replace the <code>device = ...</code> line in the setup cell with <code>device = t.device("cpu")</code>.</p>
         </div></details>
         <details class="faq"><summary><code>No solution found</code> mentioning <code>torch</code> and <code>macosx_..._x86_64</code></summary><div>
           <p>This is an Intel Mac, which the course's libraries no longer support. Use Colab (section 4) for the laptop weeks and a rented GPU (section 5) for the others.</p>
