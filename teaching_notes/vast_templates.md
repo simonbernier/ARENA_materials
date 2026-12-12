@@ -1,6 +1,6 @@
 # Vast.ai templates for the course (instructor notes)
 
-Participants rent GPUs only on Vast.ai. Three templates cover every GPU week. They live in the
+Participants rent GPUs only on Vast.ai. Three templates cover every GPU week, named AISM ARENA 16GB, AISM ARENA 24GB and AISM ARENA 40+GB. They live in the
 instructor's Vast account; each one's share link is in `SETUP_GUIDE.html` (the `VAST_TEMPLATE_LINKS`
 object near the top of its script).
 
@@ -9,22 +9,22 @@ object near the top of its script).
 The console's Extra Filters field takes space-separated conditions such as `gpu_ram>=15000`. Paste the
 whole line for each template, replacing what is there:
 
-ARENA 16GB
+AISM ARENA 16GB (cards of 16 to 20 GB)
 
 ```
-cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=15000 disk_space>=80
+cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=15000 gpu_ram<=22000 disk_space>=80
 ```
 
-ARENA 24GB
+AISM ARENA 24GB (cards of 24 to 32 GB)
 
 ```
-cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=23000 disk_space>=100
+cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=23000 gpu_ram<=38000 disk_space>=100
 ```
 
-ARENA 40+GB
+AISM ARENA 40+GB (cards of 40 to 80 GB)
 
 ```
-cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=39000 disk_space>=200
+cuda_max_good>=13.0 compute_cap>=800 num_gpus=1 cpu_arch in [amd64] verified=true reliability2>=0.98 inet_down>=200 gpu_ram>=39000 gpu_ram<=82000 disk_space>=200
 ```
 
 After saving, check on the search page with the template selected: every offer's CUDA number should
@@ -48,8 +48,19 @@ How it was checked: the three lines above, and the original one, were run throug
 parser code and the result sent to Vast's offer search (`/api/v0/bundles/`). The original reproduced
 the problem (CUDA 12.7 hosts, 6 GB cards); with the lines above every offer met every condition.
 
-The memory thresholds sit just under the cards' real sizes, because Vast reports them in MB minus a
-little: 16 GB cards show 15,352 to 16,380, 24 GB cards about 24,576, and the A100 40 GB shows 40,960.
+Vast reports GPU memory in MB, a little under the nominal size, as seen on 2026-12-12: 16 GB cards
+15,352 to 16,380, 20 GB cards about 20,470, 24 GB cards 23,028 (A10) to 24,576, 32 GB cards up to 32,760,
+the A100 40 GB 40,960, 48 GB cards 46,068 to 49,140, and 80 GB cards 81,559 (H100) to 81,920 (A100). The
+limits sit in the gaps between those groups, so each template gets whole classes of cards:
+
+| Template | Lower | Upper | Cards seen on 2026-12-12 |
+|---|---|---|---|
+| 16GB | 15000 | 22000 | RTX A4000, 4060 Ti, 5060 Ti, 5070 Ti, 4080, 5080, RTX A4500 and RTX 4000 Ada (20 GB) |
+| 24GB | 23000 | 38000 | A10, L4, RTX 3090 / 3090 Ti, RTX A5000, RTX 4090, RTX 4500 Ada, RTX 5090 and RTX 5000 Ada (32 GB) |
+| 40+GB | 39000 | 82000 | A100 40/80 GB, A40, L40, L40S, RTX A6000, RTX 6000 Ada, H100 80 GB; nothing above 80 GB |
+
+Two conditions on the same field (`gpu_ram>=15000 gpu_ram<=22000`) are combined by the console into one
+range; each line above was checked that way against Vast's search.
 
 ## Why these conditions
 
@@ -78,10 +89,11 @@ newer").
 
 ## The three templates
 
-| | ARENA 16GB | ARENA 24GB | ARENA 40+GB |
+| | AISM ARENA 16GB | AISM ARENA 24GB | AISM ARENA 40+GB |
 |---|---|---|---|
 | For | Week 2 (optional), week 12 in reduced mode, most optional chapter 1 and 4 modules | Week 8 (RLHF + RLVR at full size), 1.3.2-1.3.4 | Week 4 Linear Probes, week 12 at full size (4.1 and 4.4) |
 | Disk Space | 80 GB | 100 GB | 200 GB |
+| GPU memory | 16 to 20 GB | 24 to 32 GB | 40 to 80 GB |
 | Cheapest offers on 2026-12-12 | RTX A4000 $0.09/h, RTX 4070S Ti $0.12/h | RTX 3090 / 3090 Ti $0.22/h | A100 PCIe $0.33/h, A100 SXM4 $0.41/h |
 
 GPU memory figures per module come from learn.arena.education/system-requirements (measured on an RTX
@@ -108,17 +120,16 @@ slightly different results; the 24 and 40+ GB templates run them as written.
 
 ## Share links (in the guide's `VAST_TEMPLATE_LINKS`)
 
-- ARENA 16GB: https://cloud.vast.ai?ref_id=869476&template_id=4a736cdcc866794194a157fd14a25684
-- ARENA 24GB: https://cloud.vast.ai?ref_id=869476&template_id=799165b4da60c2c20a237936f2092052
-- ARENA 40+GB: https://cloud.vast.ai?ref_id=869476&template_id=1c3711f552046cce77c174e94a1efb02
+- AISM ARENA 16GB: https://cloud.vast.ai/?ref_id=869476&creator_id=869476&name=AISM%20ARENA%2016GB
+- AISM ARENA 24GB: https://cloud.vast.ai/?ref_id=869476&creator_id=869476&name=AISM%20ARENA%2024GB
+- AISM ARENA 40+GB: https://cloud.vast.ai/?ref_id=869476&creator_id=869476&name=AISM%20ARENA%2040%2BGB
 
-These are the links from 2026-12-12, before the filter fix. Vast pins a "template link" to one saved
-version, so after you save the new filters, copy each template's link again (template card, three dots).
-**Copy referral link** is the better choice: it always opens your newest template with that name, so
-later edits need no new link.
+These are referral links: each opens the newest template with that name, so editing a template needs no
+new link, but renaming one breaks its link. Logged out, Vast does not return the template (the request
+goes to user "undefined"), so participants must sign in to Vast before opening a link; the guide says so.
 
 ## Test once
 
-Rent the cheapest offer from **ARENA 16GB** and follow section 5 of the guide end to end (connect,
+Rent the cheapest offer from **AISM ARENA 16GB** and follow section 5 of the guide end to end (connect,
 clone, `./install_uv.sh --platform vastai`, check line). It should print an Ampere-or-newer GPU name.
 Destroy it afterwards.

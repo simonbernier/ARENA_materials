@@ -601,7 +601,7 @@ cat ~/.ssh/arena_key.pub</pre></div>
         <li><div>
           <h3>Rent a machine from the template</h3>
           <ul>
-            <li>Open the template for your week (above). Vast's search page opens with the template selected and its filters applied.</li>
+            <li>Sign in to Vast first, then open the template for your week (above). Vast's search page opens with the template's name at the top and its filters applied. If it says "No template selected", you opened the link before signing in: open it again.</li>
             <li>Sort by price and pick a cheap offer. Skip any named <b>CMP 170HX</b> or <b>A16</b>: they are cut-down cards the template cannot hide. Check the offer's <b>CUDA</b> number reads 13.0 or more.</li>
             <li>Choose <b>Rent</b>, then open <b>Instances</b> and wait for the status to read <b>Running</b> (a few minutes while the image downloads).</li>
           </ul>
@@ -726,7 +726,7 @@ git push</pre></div>
           <p>The machine is stopped, still starting, or its address changed. Check that it reads Running on the Instances page, copy the ssh command again, and update <code>HostName</code> and <code>Port</code> in your SSH config (section 5, step 4).</p>
         </div></details>
         <details class="faq"><summary>No offers appear when I open a template</summary><div>
-          <p>Every suitable machine is rented right now. Try again in an hour, or open the next template up (it accepts all the cards the smaller one does, plus bigger ones).</p>
+          <p>Every suitable machine is rented right now. Try again in an hour, or open the next template up: its cards are bigger and cost more per hour, but they run everything the smaller one does.</p>
         </div></details>
         <details class="faq"><summary><code>CUDA out of memory</code></summary><div>
           <p>Restart the kernel first: memory from earlier cells is often still held. If it returns, the module needs a bigger card than you rented (see the week card at the top), or another program is using the card. <code>nvidia-smi</code> shows what is running.</p>
@@ -804,23 +804,24 @@ git pull --no-rebase --no-edit upstream main</pre></div>
 {
   "use strict";
 
-  /* ---- Vast.ai template share links. Paste each link from Vast (template card > three dots >
-     Copy template link) between the quotes and republish; an empty link shows the manual settings. ---- */
+  /* ---- Vast.ai template share links: "Copy referral link" from each template card's three dots. They open
+     the newest template with that name, so they keep working after the template is edited, but break if it
+     is renamed. ---- */
   const VAST_TEMPLATE_LINKS = {
-    a: "https://cloud.vast.ai?ref_id=869476&template_id=4a736cdcc866794194a157fd14a25684",
-    b: "https://cloud.vast.ai?ref_id=869476&template_id=799165b4da60c2c20a237936f2092052",
-    c: "https://cloud.vast.ai?ref_id=869476&template_id=1c3711f552046cce77c174e94a1efb02"
+    a: "https://cloud.vast.ai/?ref_id=869476&creator_id=869476&name=AISM%20ARENA%2016GB",
+    b: "https://cloud.vast.ai/?ref_id=869476&creator_id=869476&name=AISM%20ARENA%2024GB",
+    c: "https://cloud.vast.ai/?ref_id=869476&creator_id=869476&name=AISM%20ARENA%2040%2BGB"
   };
 
   const TEMPLATES = [
-    { id: "a", cls: "", name: "ARENA 16GB", size: "16 GB", disk: "80 GB", price: "from about $0.10/h (RTX A4000, December 2026)",
-      cards: "RTX A4000, RTX 4060 Ti 16 GB, RTX 5060 Ti, RTX 4080",
+    { id: "a", cls: "", name: "AISM ARENA 16GB", size: "16–20 GB", disk: "80 GB", price: "from about $0.10/h (RTX A4000, December 2026)",
+      cards: "RTX A4000, RTX 4060 Ti 16 GB, RTX 5060 Ti, RTX 4080, RTX 4000 Ada (20 GB)",
       use: "Week 2 if your laptop is slow; week 12 in reduced mode (cheapest); most optional chapter 1 and 4 modules" },
-    { id: "b", cls: "b", name: "ARENA 24GB", size: "24 GB", disk: "100 GB", price: "from about $0.20/h (RTX 3090, December 2026)",
-      cards: "RTX 3090, L4, RTX 4090, RTX A5000",
+    { id: "b", cls: "b", name: "AISM ARENA 24GB", size: "24–32 GB", disk: "100 GB", price: "from about $0.20/h (RTX 3090, December 2026)",
+      cards: "RTX 3090, RTX 4090, L4, RTX A5000, RTX 5090 (32 GB)",
       use: "Week 8 (RLHF and RLVR at full size); [1.3.2] to [1.3.4]" },
-    { id: "c", cls: "c", name: "ARENA 40+GB", size: "40–80 GB", disk: "200 GB", price: "from about $0.35/h (A100 PCIe); $0.50/h is common (December 2026)",
-      cards: "A100 40 or 80 GB, L40, L40S, RTX A6000",
+    { id: "c", cls: "c", name: "AISM ARENA 40+GB", size: "40–80 GB", disk: "200 GB", price: "from about $0.35/h (A100 PCIe); $0.50/h is common (December 2026)",
+      cards: "A100 40 or 80 GB, L40S, RTX A6000, H100 80 GB",
       use: "Week 4 Linear Probes; week 12 at full size (4.1 and 4.4)" }
   ];
 
@@ -832,7 +833,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       prep: "A short primer on einops and einsum helps, because this is the first module.",
       nb: [["0.2 CNNs & ResNets", "chapter0_fundamentals/exercises/part2_cnns/0.2_CNNs_%26_ResNets_exercises.ipynb"]], colabNote: "Free tier" },
     { n: 2, title: "[1.1] Transformer from Scratch", laptop: "Slow for training", colab: "Free", colabTier: "free", vast: "a", keys: "None",
-      detail: "The training section needs a GPU: about 5 minutes on a 16 GB card (6.6 GB used) against about 3 hours on a laptop CPU. Free Colab is enough; or rent the 16 GB template for that section. Downloads about 600 MB.",
+      detail: "The training section needs a GPU: about 5 minutes on a 16 GB card (6.6 GB used) against about 3 hours on a laptop CPU. Free Colab is enough; or rent the AISM ARENA 16GB template for that section. Downloads about 600 MB.",
       prep: "On Windows and macOS change num_proc=min(8, os.cpu_count()) to num_proc=None. Training curves draw inside the notebook: no Weights & Biases account needed.",
       nb: [["1.1 Transformer from Scratch", "chapter1_transformer_interp/exercises/part1_transformer_from_scratch/1.1_Transformer_from_Scratch_exercises.ipynb"]], colabNote: "Free tier, with the T4 GPU" },
     { n: 3, title: "[1.2] Intro to Mech Interp", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
@@ -840,7 +841,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       prep: "Start with a fresh kernel.",
       nb: [["1.2 Intro to Mech Interp", "chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/1.2_Intro_to_Mech_Interp_exercises.ipynb"]], colabNote: "Free tier" },
     { n: 4, title: "Choose one: Linear Probes, IOI, Grokking, OthelloGPT", laptop: "IOI, Grokking, OthelloGPT", colab: "Free (Linear Probes: Pro)", colabTier: "mixed", vast: "c", keys: "Linear Probes only: HF_TOKEN and Meta licences",
-      detail: "IOI (about 17 minutes on a CPU), Grokking and OthelloGPT (about 5 minutes each) run on a laptop or free Colab. Linear Probes loads 13-billion and 8-billion parameter models: 27 GB of GPU memory (14 GB in reduced mode), about 86 GB of downloads. Rent the ARENA 40+GB template for it.",
+      detail: "IOI (about 17 minutes on a CPU), Grokking and OthelloGPT (about 5 minutes each) run on a laptop or free Colab. Linear Probes loads 13-billion and 8-billion parameter models: 27 GB of GPU memory (14 GB in reduced mode), about 86 GB of downloads. Rent the AISM ARENA 40+GB template for it.",
       prep: "Choosing Linear Probes? Accept the two Meta licences in section 3 a week ahead. Its datasets download by themselves on the first run.",
       nb: [["1.3.1 Linear Probes", "chapter1_transformer_interp/exercises/part31_linear_probes/1.3.1_Linear_Probes_exercises.ipynb"], ["1.4.1 IOI", "chapter1_transformer_interp/exercises/part41_indirect_object_identification/1.4.1_Indirect_Object_Identification_exercises.ipynb"], ["1.5.2 Grokking", "chapter1_transformer_interp/exercises/part52_grokking_and_modular_arithmetic/1.5.2_Grokking_%26_Modular_Arithmetic_exercises.ipynb"], ["1.5.3 OthelloGPT", "chapter1_transformer_interp/exercises/part53_othellogpt/1.5.3_OthelloGPT_exercises.ipynb"]], colabNote: "IOI, Grokking, OthelloGPT: free tier. Linear Probes: Pro, or rent a GPU." },
     { n: 5, title: "[2.1] Intro to RL", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
@@ -872,7 +873,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       prep: "Each agent run is bounded, so a stuck agent stops by itself; keep the credit limit on your key anyway.",
       nb: [["3.4 LLM Agents", "chapter3_llm_evals/exercises/part4_llm_agents/3.4_LLM_Agents_exercises.ipynb"]], colabNote: "Free tier" },
     { n: 12, title: "[4.1] Emergent Misalignment, [4.2] Science of Misalignment, [4.4] Persona Vectors", laptop: "4.2 only", colab: "4.1 and 4.2 free; 4.4 Pro", colabTier: "mixed", vast: "c", keys: "OPENROUTER_API_KEY and HF_TOKEN",
-      detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The ARENA 40+GB template runs both as written; the 16 GB template runs both in reduced mode for less money, with slightly different numbers.",
+      detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The AISM ARENA 40+GB template runs both as written; the AISM ARENA 16GB template runs both in reduced mode for less money, with slightly different numbers.",
       prep: "Put both keys in .env on the rented machine too. Accept the Gemma licences for 4.4 (section 3). In 4.2, use the replacement model names from section 3.",
       nb: [["4.1 Emergent Misalignment", "chapter4_alignment_science/exercises/part1_emergent_misalignment/4.1_Emergent_Misalignment_exercises.ipynb"], ["4.2 Science of Misalignment", "chapter4_alignment_science/exercises/part2_science_of_misalignment/4.2_Science_of_Misalignment_exercises.ipynb"], ["4.4 Persona Vectors", "chapter4_alignment_science/exercises/part4_persona_vectors/4.4_LLM_Psychology_%26_Persona_Vectors_exercises.ipynb"]], colabNote: "4.1 and 4.2: free tier. 4.4: Pro, or rent a GPU." }
   ];
