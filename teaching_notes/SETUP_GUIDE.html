@@ -487,7 +487,6 @@ code .env</pre></div>
           <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>.venv/Scripts/python -c "import os, arena_lib; arena_lib.setup('4.4'); print({k: 'set' if os.environ.get(k) else 'MISSING' for k in ['OPENROUTER_API_KEY', 'HF_TOKEN']})"</pre></div>
           <div class="code" data-os="mac linux"><span class="where">Terminal, inside ARENA_materials</span><pre>.venv/bin/python -c "import os, arena_lib; arena_lib.setup('4.4'); print({k: 'set' if os.environ.get(k) else 'MISSING' for k in ['OPENROUTER_API_KEY', 'HF_TOKEN']})"</pre></div>
           <p>Expected: <code>{'OPENROUTER_API_KEY': 'set', 'HF_TOKEN': 'set'}</code>. When you change <code>.env</code> later, re-run the setup cell of the module you are in: it reads the file again. Git ignores <code>.env</code>, so it never reaches your fork.</p>
-          <p class="hint">You need no copies in the chapter folders. If you made some with an earlier version of this guide, delete them with <code>rm -f chapter*/exercises/.env</code>: a copy in a chapter folder takes precedence over the main file, so an old key there would hide a new one.</p>
         </div></li>
       </ol>
 
