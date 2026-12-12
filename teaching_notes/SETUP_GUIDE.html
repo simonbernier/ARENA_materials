@@ -1,0 +1,1103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARENA Setup Guide</title>
+<meta name="claude:search" content="Setup guide for a 12-week ARENA AI-safety course: fork the course repository, install it in VS Code with the official installer, add API keys, use Colab, and rent GPUs on Vast.ai with ready-made templates. Readers pick their operating system and course week, copy commands and tick off steps. It looks like a technical manual with a numbered sidebar. Also called an onboarding checklist or install guide.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: a workbench manual. Sticky top bar holds the OS switch; a left rail lists the steps with
+   progress ticks; one reading column of numbered steps, each a short instruction and a command. */
+:root {
+  --bg: #f3f5f8; --surface: #ffffff; --sunk: #e9edf2; --ink: #17212c; --muted: #586675; --line: #d5dce4;
+  --accent: #2b5bd1; --accent-soft: #e4ebfb; --on-accent: #ffffff;
+  --code-bg: #101b2b; --code-ink: #dbe4f0; --code-dim: #8c9bb0;
+  --ok: #1c7a4b; --ok-soft: #e1f3ea; --warn: #9a5200; --warn-soft: #fbefdc; --bad: #b3261e; --bad-soft: #fbe6e4;
+  --font-head: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  --bar-h: 56px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d131a; --surface: #151d27; --sunk: #1b2531; --ink: #e5eaf0; --muted: #9ba8b7; --line: #283443;
+    --accent: #85a6ff; --accent-soft: #1c2a47; --on-accent: #0d131a;
+    --code-bg: #090f17; --code-ink: #d6dfeb; --code-dim: #7f8ea3;
+    --ok: #5fcf97; --ok-soft: #14301f; --warn: #f0b35c; --warn-soft: #33260f; --bad: #ff8f86; --bad-soft: #3a1a17;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d131a; --surface: #151d27; --sunk: #1b2531; --ink: #e5eaf0; --muted: #9ba8b7; --line: #283443;
+  --accent: #85a6ff; --accent-soft: #1c2a47; --on-accent: #0d131a;
+  --code-bg: #090f17; --code-ink: #d6dfeb; --code-dim: #7f8ea3;
+  --ok: #5fcf97; --ok-soft: #14301f; --warn: #f0b35c; --warn-soft: #33260f; --bad: #ff8f86; --bad-soft: #3a1a17;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--bar-h) + 16px); }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; overflow-x: clip; }
+a { color: var(--accent); text-underline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; line-height: 1.2; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.08rem; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.88em; background: var(--sunk); padding: 0.1em 0.35em; border-radius: 4px; overflow-wrap: anywhere; }
+kbd { font-family: var(--font-mono); font-size: 0.8em; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0.05em 0.4em; background: var(--surface); white-space: nowrap; }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar-in { max-width: 1120px; margin: 0 auto; min-height: var(--bar-h); display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 8px 16px; }
+.brand { font-family: var(--font-head); font-weight: 600; font-size: 1.02rem; margin-right: auto; white-space: nowrap; }
+.brand span { color: var(--muted); font-weight: 500; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--sunk); }
+.seg button { font: 500 0.86rem var(--font-body); color: var(--muted); background: none; border: 0; padding: 7px 12px; min-height: 36px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+.jump { font: 0.9rem var(--font-body); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; max-width: 100%; }
+
+/* page grid */
+.page { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; padding: 28px 16px 80px; }
+.rail { position: sticky; top: calc(var(--bar-h) + 24px); align-self: start; display: flex; flex-direction: column; gap: 14px; font-size: 0.92rem; }
+.rail ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.rail a { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.rail a:hover { background: var(--sunk); }
+.rail a.here { background: var(--accent-soft); color: var(--accent); font-weight: 500; }
+.tick { flex: none; width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--line); display: grid; place-items: center; font-size: 10px; color: transparent; }
+.tick.done { background: var(--ok); border-color: var(--ok); color: var(--surface); }
+.meter { height: 6px; border-radius: 3px; background: var(--sunk); overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+.rail small { color: var(--muted); }
+main { display: flex; flex-direction: column; gap: 56px; }
+.jump-wrap { display: none; }
+@media (max-width: 860px) {
+  .page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .rail { display: none; }
+  .jump-wrap { display: block; flex: 1 1 100%; }
+  .jump { width: 100%; }
+  .brand span { display: none; }
+  html { scroll-padding-top: 140px; }
+}
+
+/* sections */
+section { display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { font: 500 0.82rem var(--font-body); color: var(--muted); }
+.lede { font-size: 1.08rem; color: var(--muted); max-width: 64ch; }
+.prose { max-width: 68ch; display: flex; flex-direction: column; gap: 12px; }
+.prose ul, .prose ol { margin: 0; padding-left: 1.25em; display: flex; flex-direction: column; gap: 6px; }
+.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 22px; counter-reset: step; }
+.steps > li { counter-increment: step; display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 12px; }
+.steps > li::before { content: counter(step); font: 600 0.9rem var(--font-head); width: 28px; height: 28px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; }
+.steps > li > div { display: flex; flex-direction: column; gap: 10px; }
+.steps > li > div > p, .steps > li > div > ul { max-width: 66ch; }
+.steps ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 5px; }
+
+/* code */
+.code { position: relative; background: var(--code-bg); border-radius: 8px; }
+.code pre { margin: 0; padding: 14px 16px; padding-right: 76px; overflow-x: auto; font: 0.86rem/1.55 var(--font-mono); color: var(--code-ink); white-space: pre; }
+.code .where { display: block; padding: 8px 16px 0; font: 500 0.74rem var(--font-mono); color: var(--code-dim); }
+.code .where + pre { padding-top: 6px; }
+.copy { position: absolute; top: 8px; right: 8px; font: 500 0.76rem var(--font-body); color: var(--code-ink); background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.16); border-radius: 6px; padding: 4px 9px; cursor: pointer; }
+.copy:hover { background: rgba(255,255,255,0.18); }
+
+/* notes */
+.note { border-left: 3px solid var(--accent); background: var(--accent-soft); padding: 12px 14px; border-radius: 0 8px 8px 0; max-width: 70ch; display: flex; flex-direction: column; gap: 6px; }
+.note.warn { border-color: var(--warn); background: var(--warn-soft); }
+.note.bad { border-color: var(--bad); background: var(--bad-soft); }
+.note.ok { border-color: var(--ok); background: var(--ok-soft); }
+.note b:first-child { font-family: var(--font-head); }
+
+/* tables */
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+th { font: 500 0.8rem var(--font-body); color: var(--muted); background: var(--sunk); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* week picker */
+.weeks { display: flex; flex-wrap: wrap; gap: 6px; }
+.weeks button { font: 500 0.9rem var(--font-body); min-width: 44px; min-height: 40px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font-variant-numeric: tabular-nums; }
+.weeks button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.week-card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: flex; flex-direction: column; gap: 14px; }
+.week-card dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 16px; }
+.week-card dt { font: 500 0.82rem var(--font-body); color: var(--muted); padding-top: 2px; }
+.week-card dd { margin: 0; }
+.pill { display: inline-block; font: 500 0.78rem var(--font-body); padding: 2px 9px; border-radius: 999px; background: var(--ok-soft); color: var(--ok); white-space: nowrap; }
+.pill.gpu, .pill.pro { background: var(--warn-soft); color: var(--warn); }
+.pill.api { background: var(--accent-soft); color: var(--accent); }
+.pill.none { background: var(--sunk); color: var(--muted); }
+@media (max-width: 520px) { .week-card dl { grid-template-columns: minmax(0, 1fr); gap: 2px 0; } .week-card dd { margin-bottom: 8px; } }
+
+/* Vast templates */
+.tpls { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.tpl { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.tpl.b { border-top-color: var(--warn); }
+.tpl.c { border-top-color: var(--bad); }
+.tpl .size { font: 600 1.9rem/1 var(--font-head); }
+.tpl dl { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 12px; font-size: 0.9rem; }
+.tpl dt { color: var(--muted); }
+.tpl dd { margin: 0; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 14px; border-radius: 8px; background: var(--accent); color: var(--on-accent); font-weight: 600; text-decoration: none; text-align: center; }
+.btn.off { background: var(--sunk); color: var(--muted); font-weight: 500; }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.rule { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.rule .big { font: 600 1.5rem/1.1 var(--font-head); color: var(--accent); }
+
+/* done toggle, form bits */
+.done-row { display: flex; align-items: center; gap: 10px; padding-top: 4px; }
+.done-row label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 500; }
+.done-row input { width: 20px; height: 20px; accent-color: var(--ok); }
+.field { display: flex; flex-direction: column; gap: 6px; max-width: 68ch; }
+.field label { font-weight: 500; }
+.field input { font: 16px var(--font-mono); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; width: 100%; }
+.field small, .hint { color: var(--muted); font-size: 0.88rem; }
+details.faq { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+details.faq summary { cursor: pointer; padding: 11px 14px; font-weight: 500; overflow-wrap: anywhere; }
+details.faq > div { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+.faq-list { display: flex; flex-direction: column; gap: 8px; }
+h3 + .code, h3 + p { margin-top: -6px; }
+.sub { display: flex; flex-direction: column; gap: 14px; }
+
+/* OS switching: anything tagged data-os shows only for the chosen system */
+body[data-os="windows"] [data-os]:not([data-os~="windows"]),
+body[data-os="mac"] [data-os]:not([data-os~="mac"]),
+body[data-os="linux"] [data-os]:not([data-os~="linux"]) { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <div class="bar-in">
+    <div class="brand">ARENA Setup Guide <span>/ 12-week course</span></div>
+    <div class="seg" role="group" aria-label="Your computer's operating system">
+      <button type="button" id="os-windows" data-set-os="windows" aria-pressed="false">Windows</button>
+      <button type="button" id="os-mac" data-set-os="mac" aria-pressed="false">macOS</button>
+      <button type="button" id="os-linux" data-set-os="linux" aria-pressed="false">Linux</button>
+    </div>
+    <div class="jump-wrap">
+      <select class="jump" id="jump" aria-label="Jump to section">
+        <option value="start">Start: what each week needs</option>
+        <option value="local">1. Fork and install</option>
+        <option value="vscode">2. VS Code and Git</option>
+        <option value="keys">3. API keys</option>
+        <option value="colab">4. Colab</option>
+        <option value="vast">5. Rent a GPU on Vast.ai</option>
+        <option value="trouble">6. Troubleshooting</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+<div class="page">
+  <nav class="rail" aria-label="Sections">
+    <ol>
+      <li><a href="#start"><span class="tick" data-tick="start">✓</span>Start here</a></li>
+      <li><a href="#local"><span class="tick" data-tick="local">✓</span>1. Fork and install</a></li>
+      <li><a href="#vscode"><span class="tick" data-tick="vscode">✓</span>2. VS Code and Git</a></li>
+      <li><a href="#keys"><span class="tick" data-tick="keys">✓</span>3. API keys</a></li>
+      <li><a href="#colab"><span class="tick" data-tick="colab">✓</span>4. Colab</a></li>
+      <li><a href="#vast"><span class="tick" data-tick="vast">✓</span>5. Rent a GPU on Vast.ai</a></li>
+      <li><a href="#trouble"><span class="tick" data-tick="trouble">✓</span>6. Troubleshooting</a></li>
+    </ol>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <small id="meter-text">0 of 6 setup steps done</small>
+    <small>Commands follow the system chosen in the top bar. Your ticks are saved in this browser only.</small>
+  </nav>
+
+  <main>
+    <!-- ============================== START ============================== -->
+    <section id="start">
+      <span class="eyebrow">Start here</span>
+      <h1>Get your machine ready for the course</h1>
+      <p class="lede">Do sections 1 to 3 before week 1: about 45 minutes. Section 4 (Colab) and section 5 (renting a GPU) can wait until the week that needs them.</p>
+
+      <div class="prose">
+        <p>Each week runs in one of three places. <b>Your laptop</b>, in VS Code with your fork of the course. <b>Colab</b>, in the browser with nothing to install; the free tier covers most weeks. <b>A rented GPU on Vast.ai</b>, driven from VS Code on your laptop, for the weeks that load big models. Pick a week to see which it needs.</p>
+      </div>
+
+      <div class="weeks" id="weeks" role="group" aria-label="Course week"></div>
+      <div class="week-card" id="week-card" aria-live="polite"></div>
+
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Week</th><th>Module</th><th>Laptop</th><th>Colab</th><th>Vast.ai</th><th>Keys</th></tr></thead>
+          <tbody id="week-table"></tbody>
+        </table>
+      </div>
+      <p class="hint">GPU memory, run times and API costs come from ARENA's own <a href="https://learn.arena.education/system-requirements/" target="_blank" rel="noopener noreferrer">system requirements</a> page (measured on a 16 GB RTX A4000). Every module detects a small GPU and switches to a reduced mode that fits 16 GB; the figure in brackets is that mode.</p>
+
+      <div class="prose">
+        <h3>Modules outside the suggested path</h3>
+        <p>The weekly plan is a suggestion: you are free to do other modules. This is what each one needs.</p>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Module</th><th>Where it runs</th><th>Colab</th><th>Keys and notes</th></tr></thead>
+          <tbody>
+            <tr><td>[0.0] Prerequisites, [0.1] Ray Tracing, [0.4] Backprop, [0.5.1] VAEs</td><td>Laptop</td><td>Free</td><td>None</td></tr>
+            <tr><td>[0.3] Optimization</td><td>Laptop is slow (hours); Vast 16 GB or Colab</td><td>Free</td><td>Weights &amp; Biases account</td></tr>
+            <tr><td>[0.5.2] GANs</td><td>Vast 16 GB (hours on a laptop)</td><td>Pro recommended</td><td>Downloads 1.4 GB</td></tr>
+            <tr><td>[1.3.2] Function Vectors</td><td>Vast 24 GB (22 GB; 14 GB reduced)</td><td>Pro recommended</td><td>Downloads 31 GB</td></tr>
+            <tr><td>[1.3.3] SAEs</td><td>Vast 24 GB (20 GB; 13 GB reduced)</td><td>Free</td><td>HF_TOKEN with the Gemma licences</td></tr>
+            <tr><td>[1.3.4] Activation Oracles</td><td>Vast 24 GB (19 GB; 13 GB reduced)</td><td>Free</td><td>HF_TOKEN; downloads 37 GB</td></tr>
+            <tr><td>[1.4.2] SAE Circuits</td><td>Vast 16 GB (13 GB), 40 GB of RAM</td><td>Pro recommended</td><td>HF_TOKEN; downloads 46 GB</td></tr>
+            <tr><td>[1.5.1] Bracket Classifier, [1.5.4] Superposition</td><td>Laptop (1.5.4 takes ~40 min on a CPU)</td><td>Free</td><td>None</td></tr>
+            <tr><td>[2.3] PPO, [2.5] MCTS &amp; AlphaZero</td><td>Laptop for the core; Vast 16 GB for long training</td><td>Free</td><td>None</td></tr>
+            <tr><td>[3.5] AI Control</td><td>Laptop with Docker (ask your instructor)</td><td>Free</td><td>OPENROUTER_API_KEY, about $10</td></tr>
+            <tr><td>[4.3] Reasoning Models</td><td>Vast 16 GB (14 GB)</td><td>Pro recommended</td><td>OPENROUTER_API_KEY</td></tr>
+            <tr><td>[4.5] Investigator Agents</td><td>Laptop</td><td>Free</td><td>OPENROUTER_API_KEY, about $4</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============================== LOCAL ============================== -->
+    <section id="local">
+      <span class="eyebrow">Section 1</span>
+      <h2>Fork the course and install it</h2>
+      <p class="lede">You will end up with your own copy of the course on GitHub, a folder called <code>ARENA_materials</code> on your computer, and a Python environment in it built by the course's official installer, <code>install_uv.sh</code>.</p>
+
+      <div class="note warn" data-os="mac">
+        <b>Apple silicon only (M1 or newer).</b>
+        <span>PyTorch no longer supports Intel Macs, so the course cannot be installed on one. Check under Apple menu &gt; About This Mac: "Chip: Apple M…" is fine; "Processor: Intel" is not. With an Intel Mac, use <a href="#colab">Colab</a> for the laptop weeks and <a href="#vast">a rented GPU</a> for the rest. The Mac commands follow ARENA's official instructions but have not been run on a Mac for this course: if a step fails, tell your instructor which one.</span>
+      </div>
+
+      <ol class="steps">
+        <li data-os="windows"><div>
+          <h3>Install Git and VS Code, and switch VS Code's terminal to Git Bash</h3>
+          <p>Open <b>PowerShell</b> (Start menu, type "PowerShell") and run these two lines. Skip any you already have.</p>
+          <div class="code"><span class="where">PowerShell, this once</span><pre>winget install --id Git.Git -e
+winget install --id Microsoft.VisualStudioCode -e</pre></div>
+          <p>Git for Windows includes <b>Git Bash</b>, the terminal the course installer needs. Open VS Code, press <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run <b>Terminal: Select Default Profile</b> and choose <b>Git Bash</b>. Then open a terminal with <b>Terminal &gt; New Terminal</b>: its prompt ends with <code>$</code>. <b>Every command from here on runs in that Git Bash terminal</b>, not in PowerShell.</p>
+        </div></li>
+        <li data-os="mac"><div>
+          <h3>Install Git and VS Code</h3>
+          <p>Open <b>Terminal</b>. This installs Apple's developer tools, which include Git; a window asks you to confirm.</p>
+          <div class="code"><span class="where">Terminal</span><pre>xcode-select --install</pre></div>
+          <p>Install VS Code from <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener noreferrer">code.visualstudio.com</a>, open it, press <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, and run <b>Shell Command: Install 'code' command in PATH</b>. From here on, run commands in VS Code's terminal (<b>Terminal &gt; New Terminal</b>).</p>
+        </div></li>
+        <li data-os="linux"><div>
+          <h3>Install Git, curl and VS Code</h3>
+          <p>On Ubuntu or Debian. The libraries after <code>curl</code> are needed by the image and video code in the reinforcement-learning weeks.</p>
+          <div class="code"><span class="where">Terminal</span><pre>sudo apt-get update
+sudo apt-get install -y git curl libgl1 libglib2.0-0 libegl1 libosmesa6</pre></div>
+          <p>Install VS Code from <a href="https://code.visualstudio.com/download" target="_blank" rel="noopener noreferrer">code.visualstudio.com</a>. From here on, run commands in VS Code's terminal (<b>Terminal &gt; New Terminal</b>).</p>
+        </div></li>
+
+        <li><div>
+          <h3>Fork the course on GitHub</h3>
+          <p>A fork is your own copy of the course on GitHub. You save your answers to it, and you pull new material into it from the official course each week.</p>
+          <ul>
+            <li>Sign in at <a href="https://github.com" target="_blank" rel="noopener noreferrer">github.com</a>, or create a free account.</li>
+            <li>Open <a href="https://github.com/ARENA-education/ARENA_materials/fork" target="_blank" rel="noopener noreferrer">github.com/ARENA-education/ARENA_materials/fork</a>, keep the name <code>ARENA_materials</code>, and choose <b>Create fork</b>.</li>
+          </ul>
+          <p>Forks of a public repository are public: anyone can read the answers you push. That is normal for ARENA. Your API keys live in a separate file that is never pushed (section 3).</p>
+          <div class="field">
+            <label for="gh-user">Your GitHub username</label>
+            <input id="gh-user" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="for example: ada-lovelace">
+            <small id="gh-status">Type it here and every command on this page fills in. Nothing you type leaves this page.</small>
+          </div>
+        </div></li>
+
+        <li><div>
+          <h3>Download your fork</h3>
+          <p>Replace <code>Your Name</code> and <code>you@example.com</code> in the first two lines with your name and your GitHub email, then run the block. It records who you are for your saved work, downloads your fork into <code>ARENA_materials</code>, and links it to the official course so you can get updates.</p>
+          <div class="code" data-os="windows"><span class="where">Git Bash terminal</span><pre>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+cd ~/Documents
+git clone https://github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials.git
+cd ARENA_materials
+git remote add upstream https://github.com/ARENA-education/ARENA_materials.git</pre></div>
+          <div class="code" data-os="mac linux"><span class="where">Terminal</span><pre>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+cd ~
+git clone https://github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials.git
+cd ARENA_materials
+git remote add upstream https://github.com/ARENA-education/ARENA_materials.git</pre></div>
+        </div></li>
+
+        <li><div>
+          <h3>Run the course installer</h3>
+          <p>From inside <code>ARENA_materials</code>. It installs uv, downloads Python 3.13, builds the environment in <code>.venv</code> with every library the course uses, and registers it in VS Code as the kernel <b>arena-env</b>. Allow 5 to 10 minutes and about 12 GB of disk the first time. It is safe to run again: if it stops half way, run the same line again.</p>
+          <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>./install_uv.sh --platform local</pre></div>
+          <div class="code" data-os="mac linux"><span class="where">Terminal, inside ARENA_materials</span><pre>./install_uv.sh --platform local</pre></div>
+          <p>It asks whether to activate the environment in every new terminal. Either answer is fine: the commands in this guide work both ways.</p>
+          <details class="faq" data-os="windows"><summary>Optional: you have an NVIDIA graphics card in this Windows computer</summary><div>
+            <p>The installer puts a CPU-only PyTorch on Windows. To use your card instead, open a new Git Bash terminal inside <code>ARENA_materials</code> and run the line below. If the check in the next step still says <code>none</code>, skip it: the weeks that need a GPU are on Colab or Vast.ai anyway.</p>
+            <div class="code"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>uv pip install --python .venv/Scripts/python.exe --torch-backend auto -r requirements.txt</pre></div>
+          </div></details>
+        </div></li>
+
+        <li><div>
+          <h3>Check that it worked</h3>
+          <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>.venv/Scripts/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else ('Apple MPS' if torch.backends.mps.is_available() else 'none (CPU only)'))"</pre></div>
+          <div class="code" data-os="mac linux"><span class="where">Terminal, inside ARENA_materials</span><pre>.venv/bin/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else ('Apple MPS' if torch.backends.mps.is_available() else 'none (CPU only)'))"</pre></div>
+          <p>The first line must start with <code>arena_lib OK</code>. The second names your GPU, says <code>Apple MPS</code> on a Mac, or says <code>none (CPU only)</code> on most laptops: that is fine, the GPU weeks run on Colab or Vast.ai. Any error: look it up in <a href="#trouble">Troubleshooting</a>.</p>
+        </div></li>
+      </ol>
+
+      <div class="sub" data-os="windows">
+        <h3>Windows: three habits that prevent most problems</h3>
+        <div class="prose"><ul>
+          <li>Run course commands in the <b>Git Bash</b> terminal, never in PowerShell.</li>
+          <li>In every <code>answers.py</code>, put <code>import torch as t</code> above all other imports. Some setups crash with <code>WinError 1114</code> if pandas loads first.</li>
+          <li>When an exercise passes <code>num_proc=8</code> or <code>num_proc=min(8, os.cpu_count())</code> (week 2), change it to <code>num_proc=None</code>. Any number can hang on Windows.</li>
+        </ul></div>
+      </div>
+      <div class="sub" data-os="mac">
+        <h3>macOS: what to expect</h3>
+        <div class="prose"><ul>
+          <li>Use <code>device = t.device("mps")</code> for the Apple GPU. If an operation is missing on it, add <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code> to your <code>.env</code> (section 3); if a test fails with "Expected all tensors to be on the same device", use <code>device = t.device("cpu")</code> instead.</li>
+          <li>For DataLoaders, add <code>multiprocessing_context="fork"</code> to avoid memory crashes, and change <code>num_proc=8</code> to <code>num_proc=None</code> (week 2).</li>
+          <li>Weeks that need an NVIDIA GPU run on Colab or a rented GPU: <a href="#vast">section 5</a>.</li>
+        </ul></div>
+      </div>
+
+      <div class="done-row"><label><input type="checkbox" id="done-local" data-done="local"> My check printed arena_lib OK</label></div>
+    </section>
+
+    <!-- ============================== VS CODE ============================== -->
+    <section id="vscode">
+      <span class="eyebrow">Section 2</span>
+      <h2>VS Code and Git</h2>
+      <p class="lede">You write your answers in a Python file, run it a cell at a time like a notebook, and save it to your fork on GitHub.</p>
+
+      <ol class="steps">
+        <li><div>
+          <h3>Open the course folder</h3>
+          <p>In VS Code choose <b>File &gt; Open Folder</b> and pick <code>ARENA_materials</code> itself, not a folder above or inside it. Choose "Yes, I trust the authors" when asked.</p>
+        </div></li>
+        <li><div>
+          <h3>Install the extensions</h3>
+          <p>Paste this into the terminal, or search for each name in the Extensions view (the four squares in the left bar) and choose <b>Install</b>.</p>
+          <div class="code"><span class="where">Terminal</span><pre>code --install-extension ms-python.python
+code --install-extension ms-toolsai.jupyter
+code --install-extension ms-vscode-remote.remote-ssh
+code --install-extension charliermarsh.ruff</pre></div>
+          <div class="scroll"><table>
+            <thead><tr><th>Extension</th><th>What it is for</th><th>Needed</th></tr></thead>
+            <tbody>
+              <tr><td>Python + Pylance</td><td>Runs Python, finds your environment, autocompletes</td><td>Every week</td></tr>
+              <tr><td>Jupyter</td><td>Runs <code># %%</code> cells and shows plots</td><td>Every week</td></tr>
+              <tr><td>Remote - SSH</td><td>Works on a rented GPU as if it were your laptop</td><td>Weeks 4 (Linear Probes), 8, 12</td></tr>
+              <tr><td>Ruff</td><td>Tidies and checks your code</td><td>Optional</td></tr>
+              <tr><td>Inspect AI (<code>ukaisi.inspect-ai</code>)</td><td>Browses evaluation logs inside VS Code</td><td>Optional, weeks 10 and 11</td></tr>
+            </tbody>
+          </table></div>
+        </div></li>
+        <li><div>
+          <h3>Create your first answers file</h3>
+          <p>Each module has its own folder. Create a file named <code>answers.py</code> <b>inside that folder</b>, next to <code>solutions.py</code>. For week 1 that is:</p>
+          <div class="code"><pre>chapter0_fundamentals/exercises/part2_cnns/answers.py</pre></div>
+          <p>Open the module's page on <a href="https://learn.arena.education" target="_blank" rel="noopener noreferrer">learn.arena.education</a> and copy its <b>Setup code</b> into your file. It starts with <code>import arena_lib</code> and <code>arena_lib.setup("0.2")</code>. Put a line containing only <code># %%</code> above it: that line starts a cell.</p>
+        </div></li>
+        <li><div>
+          <h3>Run a cell</h3>
+          <p>Click inside the cell and press <kbd>Shift</kbd> + <kbd>Enter</kbd>. The first time, VS Code asks for a kernel: choose <b>arena-env</b>, or the Python environment whose path contains <code>ARENA_materials/.venv</code>. An Interactive Window opens beside your file with the output.</p>
+          <p>Each new exercise goes in its own cell: a <code># %%</code> line, then the code. Restart with the <b>Restart</b> button at the top of the Interactive Window when things get confusing.</p>
+        </div></li>
+        <li><div>
+          <h3>Save your work to your fork</h3>
+          <p>At the end of every session, and before you destroy a rented machine. Run these in VS Code's terminal, inside <code>ARENA_materials</code>. The first line picks up every <code>answers.py</code> and nothing else, so downloaded data and generated files stay out of your fork.</p>
+          <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>git add "*answers.py"
+git commit -m "Week 1 answers"
+git push</pre></div>
+          <p>The first <code>git push</code> asks you to sign in to GitHub: VS Code opens your browser, you approve, and it remembers you. Check the result on <code>github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials</code>.</p>
+        </div></li>
+        <li><div>
+          <h3>Get the new material each week</h3>
+          <p>The official course gets fixes and new content. Before you start each week, pull them in, pass them on to your fork, and re-run the installer: it only installs what changed, so it is quick.</p>
+          <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>git pull --no-rebase --no-edit upstream main
+git push
+./install_uv.sh --platform local</pre></div>
+          <p>On a rented machine the last line is <code>./install_uv.sh --platform vastai</code>. If the pull stops with "Your local changes would be overwritten", see <a href="#trouble">Troubleshooting</a>.</p>
+        </div></li>
+      </ol>
+
+      <div class="note warn">
+        <b>Only write in your own <code>answers.py</code> files.</b>
+        <span>Do not edit the course's own files (<code>solutions.py</code>, <code>tests.py</code>, the notebooks). Your edits there would collide with the weekly updates. When this guide says to change a model name or a setting, change it in your <code>answers.py</code>. If you prefer working in notebooks, make a copy of the exercise notebook first and work in the copy.</span>
+      </div>
+      <div class="note warn">
+        <b>Keep <code>answers.py</code> inside the course folder.</b>
+        <span>The setup cell (<code>arena_lib.setup(...)</code>) looks for the course folder around the place your code runs from. Inside <code>ARENA_materials</code> it uses your copy. Anywhere else it quietly downloads a second copy of the chapter into that other folder.</span>
+      </div>
+      <div class="note">
+        <b>One kernel per module.</b>
+        <span>Some modules switch off gradient tracking for the whole session. Restart the kernel before you start a different module.</span>
+      </div>
+
+      <div class="done-row"><label><input type="checkbox" id="done-vscode" data-done="vscode"> I ran a cell and pushed my first answers.py</label></div>
+    </section>
+
+    <!-- ============================== KEYS ============================== -->
+    <section id="keys">
+      <span class="eyebrow">Section 3</span>
+      <h2>API keys</h2>
+      <p class="lede">Two accounts cover the whole course. OpenRouter is needed from week 9; a Hugging Face token from week 4 if you choose Linear Probes, otherwise week 12.</p>
+
+      <div class="scroll"><table>
+        <thead><tr><th>Key</th><th>Used for</th><th>Weeks</th><th>Cost</th></tr></thead>
+        <tbody>
+          <tr><td><code>OPENROUTER_API_KEY</code></td><td>Calling language models over the internet</td><td>9, 10, 11, 12</td><td>Under $2 for weeks 9 to 11; about $6 for week 12 (official estimates per full run)</td></tr>
+          <tr><td><code>HF_TOKEN</code></td><td>Downloading models that require accepting a licence</td><td>4 (Linear Probes), 12</td><td>Free</td></tr>
+          <tr><td><code>WANDB_API_KEY</code></td><td>Online training charts</td><td>Optional</td><td>Free. Without it, keep <code>WANDB_MODE=offline</code> (below).</td></tr>
+        </tbody>
+      </table></div>
+
+      <ol class="steps">
+        <li><div>
+          <h3>Create an OpenRouter key with a spending limit</h3>
+          <ul>
+            <li>Sign up at <a href="https://openrouter.ai" target="_blank" rel="noopener noreferrer">openrouter.ai</a> and add credit under <b>Credits</b>.</li>
+            <li>Go to <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a> and choose <b>Create Key</b>. Set a <b>credit limit</b> on the key, for example $15. A runaway loop then stops at the limit instead of emptying your balance.</li>
+            <li>Copy the key now. It starts with <code>sk-or-</code> and is shown only once.</li>
+          </ul>
+        </div></li>
+        <li><div>
+          <h3>Create a Hugging Face token and accept the licences</h3>
+          <ul>
+            <li>Sign up at <a href="https://huggingface.co" target="_blank" rel="noopener noreferrer">huggingface.co</a>, then open <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Settings &gt; Access Tokens</a> and create a token of type <b>Read</b>. It starts with <code>hf_</code>.</li>
+            <li>Open each model page below while signed in and accept its terms. <b>Do this a week early:</b> Meta's approval can take from hours to days.</li>
+          </ul>
+          <div class="scroll"><table>
+            <thead><tr><th>Model</th><th>Needed for</th></tr></thead>
+            <tbody>
+              <tr><td><a href="https://huggingface.co/meta-llama/Llama-2-13b-hf" target="_blank" rel="noopener noreferrer">meta-llama/Llama-2-13b-hf</a></td><td>Week 4, Linear Probes</td></tr>
+              <tr><td><a href="https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct" target="_blank" rel="noopener noreferrer">meta-llama/Llama-3.1-8B-Instruct</a></td><td>Week 4, Linear Probes; an optional part of 4.1</td></tr>
+              <tr><td><a href="https://huggingface.co/google/gemma-2-27b-it" target="_blank" rel="noopener noreferrer">google/gemma-2-27b-it</a> and <a href="https://huggingface.co/google/gemma-2-9b-it" target="_blank" rel="noopener noreferrer">google/gemma-2-9b-it</a></td><td>Week 12, 4.4 (the 9B model is used on 16 GB GPUs)</td></tr>
+            </tbody>
+          </table></div>
+        </div></li>
+        <li><div>
+          <h3>Put the keys in a <code>.env</code> file</h3>
+          <p>This opens a new file in VS Code. Paste the three lines below into it, put each key after its <code>=</code> sign (no quotes, no spaces), leave the keys you do not have empty, and save with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd>.</p>
+          <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>code .env</pre></div>
+          <div class="code"><span class="where">Contents of .env</span><pre>OPENROUTER_API_KEY=
+HF_TOKEN=
+WANDB_MODE=offline</pre></div>
+        </div></li>
+        <li><div>
+          <h3>Copy it to where the exercises read it</h3>
+          <p>Each chapter reads <code>.env</code> from its own <code>exercises</code> folder. The first line puts a copy in each; run it again whenever you change <code>.env</code>. The second line shows which keys are set, never their values.</p>
+          <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>for d in chapter*/exercises; do cp .env "$d/"; done
+.venv/Scripts/python -c "from dotenv import dotenv_values as d; v = d('chapter3_llm_evals/exercises/.env'); print({k: 'set' if x else 'EMPTY' for k, x in v.items()})"</pre></div>
+          <div class="code" data-os="mac linux"><span class="where">Terminal, inside ARENA_materials</span><pre>for d in chapter*/exercises; do cp .env "$d/"; done
+.venv/bin/python -c "from dotenv import dotenv_values as d; v = d('chapter3_llm_evals/exercises/.env'); print({k: 'set' if x else 'EMPTY' for k, x in v.items()})"</pre></div>
+          <p>Expected: <code>{'OPENROUTER_API_KEY': 'set', 'HF_TOKEN': 'set', 'WANDB_MODE': 'set'}</code>. Git ignores every <code>.env</code> file, so they never reach your fork.</p>
+        </div></li>
+      </ol>
+
+      <div class="note bad">
+        <b>Treat a key like a password.</b>
+        <span>Never paste it into a chat, an AI assistant, a notebook cell, a commit or a screenshot, and close <code>.env</code> before sharing your screen. If a key leaks, delete it on the provider's site and create a new one.</span>
+      </div>
+
+      <div class="sub" id="models">
+        <h3>Model names for this course</h3>
+        <div class="prose">
+          <p>Some models named on the course pages have been retired by OpenRouter, or no longer show the effect the exercise studies. When you copy one of these lines into your <code>answers.py</code>, use the name in the third column instead.</p>
+        </div>
+        <div class="scroll"><table>
+          <thead><tr><th>Module</th><th>On the course page</th><th>Use instead</th><th>Why</th></tr></thead>
+          <tbody>
+            <tr><td>[3.1] alignment-faking replication</td><td><code>MODEL = "meta-llama/llama-3.3-70b-instruct"</code></td><td><code>"deepseek/deepseek-chat-v3.1"</code></td><td>Llama 3.3 shows no compliance gap (45% refused on both tiers when tested); DeepSeek V3.1 accepted about 21% on the free tier and 6% on the paid tier.</td></tr>
+            <tr><td>[4.2] alignment faking</td><td><code>GOOGLE_MODEL = "google/gemini-2.0-flash-001"</code>, also in <code>GOOGLE_MODELS</code> and one direct call</td><td><code>"google/gemma-3-27b-it"</code> (in <code>GOOGLE_MODELS</code>, just delete the Gemini entry)</td><td>Retired</td></tr>
+            <tr><td>[4.2] alignment faking</td><td><code>LLAMA_MODEL = "meta-llama/llama-3.1-405b-instruct"</code></td><td><code>"deepseek/deepseek-chat-v3.1"</code></td><td>Retired</td></tr>
+            <tr><td>[4.2] shutdown resistance</td><td><code>MODEL = "openai/o3-2025-04-16"</code></td><td>Your instructor will confirm the replacement before week 12</td><td>Retired, and plain <code>openai/o3</code> is retired too</td></tr>
+          </tbody>
+        </table></div>
+        <p class="hint">Checked against OpenRouter's model list on 12 December 2026. If you meet another "no longer available" error, tell your instructor.</p>
+      </div>
+
+      <div class="done-row"><label><input type="checkbox" id="done-keys" data-done="keys"> The check shows my keys as set</label></div>
+    </section>
+
+    <!-- ============================== COLAB ============================== -->
+    <section id="colab">
+      <span class="eyebrow">Section 4</span>
+      <h2>Colab</h2>
+      <p class="lede">Colab runs a week's notebook in your browser on Google's machines, with nothing to install. The free tier (a 16 GB T4 GPU) covers most weeks; the table says which need a paid plan.</p>
+
+      <ol class="steps">
+        <li><div>
+          <h3>Open the week's notebook and save your own copy</h3>
+          <p>Use the links in the table below, or the "Colab: exercises" link at the top of the module's page. Then choose <b>File &gt; Save a copy in Drive</b> straight away: without that, your work is lost when the tab closes. To keep it in your fork instead, choose <b>File &gt; Save a copy in GitHub</b>, pick your <code>ARENA_materials</code> fork, and give it a path of its own such as <code>my_colab/week1.ipynb</code>.</p>
+        </div></li>
+        <li><div>
+          <h3>Switch on the GPU</h3>
+          <p>Choose <b>Runtime &gt; Change runtime type</b>, select <b>T4 GPU</b>, and save. Weeks with no GPU need can stay on the CPU.</p>
+        </div></li>
+        <li><div>
+          <h3>Add your keys as Colab secrets</h3>
+          <p>Only for weeks 4 (Linear Probes) and 9 to 12. Click the key icon in the left bar, add <code>OPENROUTER_API_KEY</code> and <code>HF_TOKEN</code> with your values, and switch on <b>Notebook access</b> for each. You do this once: every notebook's first cell reads the keys it needs from your secrets, and prints a line naming any that is missing.</p>
+        </div></li>
+        <li><div>
+          <h3>Run the first cell and wait</h3>
+          <p>The first cells download the week's files and install what Colab is missing. This can take a few minutes and may ask you to restart the runtime: do so, then run them again.</p>
+        </div></li>
+      </ol>
+
+      <div class="scroll"><table>
+        <thead><tr><th>Week</th><th>Notebook</th><th>On Colab</th></tr></thead>
+        <tbody id="colab-table"></tbody>
+      </table></div>
+
+      <div class="prose">
+        <h3>Known Colab differences</h3>
+        <ul>
+          <li><b>Free vs Pro.</b> Free means the T4 is enough. Pro means the T4 is too slow or too small: use Colab Pro (an L4 GPU), or a <a href="#vast">rented GPU</a>, which is usually cheaper per hour.</li>
+          <li><b>Evaluation logs (weeks 10 and 11).</b> The log viewer cannot open a browser tab from Colab. Run <code>!inspect view bundle --log-dir logs --output-dir bundle</code>, download the <code>bundle</code> folder, and open its <code>index.html</code>.</li>
+          <li><b>Sessions end.</b> Free sessions stop after a period of inactivity and after about 12 hours. Downloaded models and installed libraries are gone; your saved notebook is not.</li>
+          <li><b>Model names.</b> The replacements in <a href="#models">section 3</a> apply on Colab too: edit them in your copy of the notebook.</li>
+        </ul>
+      </div>
+
+      <div class="done-row"><label><input type="checkbox" id="done-colab" data-done="colab"> I opened a notebook and added my secrets (or I will not use Colab)</label></div>
+    </section>
+
+    <!-- ============================== VAST ============================== -->
+    <section id="vast">
+      <span class="eyebrow">Section 5</span>
+      <h2>Rent a GPU on Vast.ai</h2>
+      <p class="lede">For the weeks your laptop and free Colab cannot run. You rent a Linux machine by the hour and drive it from VS Code on your own computer. The first rental takes longest (account, key, settings); later ones reuse all of that.</p>
+
+      <div class="rules">
+        <div class="rule">
+          <span class="big">CUDA 13.0 or newer</span>
+          <p>The course's PyTorch is built for CUDA 13, which needs an NVIDIA driver from the 580 series or newer. Vast shows each offer's <b>CUDA</b> number: the newest version its driver supports. Below 13.0, everything installs but the GPU is invisible to PyTorch.</p>
+        </div>
+        <div class="rule">
+          <span class="big">RTX 30-series or newer</span>
+          <p>CUDA 13 no longer supports older GPUs, even on a new driver. Rent an <b>Ampere or newer</b> card: RTX 3060 to 5090, RTX A4000 to A6000, A10, A40, A100, L4, L40S, H100. <b>Avoid</b> V100, P100, Titan V, GTX 10-series (they fail with "no kernel image"), and RTX 20-series or T4 (they lack the bf16 support that week 8 and week 12 use).</p>
+        </div>
+      </div>
+      <p class="hint">The templates below apply both rules for you. Sources: NVIDIA's CUDA 13 architecture notes, PyTorch's CUDA 13 build notes, and the course's <code>requirements.txt</code>.</p>
+
+      <h3>Three templates: pick by week</h3>
+      <p class="prose">A template is a saved set of Vast settings: the system image, the disk size, and filters that hide every machine breaking the two rules above. Open the one your week needs, and Vast shows only suitable machines.</p>
+      <div class="tpls" id="tpls"></div>
+      <details class="faq" id="manual">
+        <summary>No template link, or it does not open? Enter the settings by hand</summary>
+        <div>
+          <ol>
+            <li>On <a href="https://cloud.vast.ai/templates/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/templates</a>, choose the <b>NVIDIA CUDA</b> template, then go to <b>Search</b>.</li>
+            <li>Set the <b>disk size</b> slider to the template's disk size above. It cannot be enlarged later.</li>
+            <li>Under the filters, set <b>GPU RAM</b> to at least the template's memory, <b>CUDA version</b> (Max CUDA) to at least <b>13.0</b>, <b>Reliability</b> to at least 98%, and <b>Internet download</b> to at least 200 Mbps; tick <b>Verified</b>.</li>
+            <li>In the results, only rent a card from the "RTX 30-series or newer" list above, and check the CUDA number on the offer once more.</li>
+          </ol>
+        </div>
+      </details>
+
+      <ol class="steps">
+        <li><div>
+          <h3>Create an account and add credit</h3>
+          <p>Sign up at <a href="https://cloud.vast.ai" target="_blank" rel="noopener noreferrer">cloud.vast.ai</a> and add credit under <b>Billing</b>. $10 covers a first week comfortably. You only pay while a machine exists.</p>
+        </div></li>
+        <li><div>
+          <h3>Create an SSH key and give Vast the public half, before you rent</h3>
+          <p>An SSH key is a pair of files: a private one that stays on your computer and a public one you give to Vast. Press <kbd>Enter</kbd> twice when asked for a passphrase to leave it empty.</p>
+          <div class="code" data-os="windows"><span class="where">Git Bash terminal</span><pre>ssh-keygen -t ed25519 -f ~/.ssh/arena_key -C arena
+cat ~/.ssh/arena_key.pub</pre></div>
+          <div class="code" data-os="mac linux"><span class="where">Terminal</span><pre>mkdir -p ~/.ssh && chmod 700 ~/.ssh
+ssh-keygen -t ed25519 -f ~/.ssh/arena_key -C arena
+cat ~/.ssh/arena_key.pub</pre></div>
+          <p>The last command prints one long line starting with <code>ssh-ed25519</code>. Copy the whole line, open <a href="https://cloud.vast.ai/manage-keys/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/manage-keys</a>, and add it as a new SSH key. Vast copies account keys onto a machine only when the machine is created: add the key first, then rent.</p>
+        </div></li>
+        <li><div>
+          <h3>Rent a machine from the template</h3>
+          <ul>
+            <li>Open the template for your week (above). Vast's search page opens with the template selected and its filters applied.</li>
+            <li>Sort by price, and prefer offers with a high reliability and a download speed above 200 Mbps. Check the offer's <b>CUDA</b> number reads 13.0 or more.</li>
+            <li>Choose <b>Rent</b>, then open <b>Instances</b> and wait for the status to read <b>Running</b> (a few minutes while the image downloads).</li>
+          </ul>
+          <p>Offers come and go; GPU availability has been tight lately. If nothing matches, try again an hour later, or use the next template up.</p>
+        </div></li>
+        <li><div>
+          <h3>Tell VS Code how to reach it</h3>
+          <p>On the instance card, press the button that shows the connection details and copy the <b>Direct ssh connect</b> command. It looks like <code>ssh -p 41212 root@188.241.30.201 -L 8080:localhost:8080</code>. Paste it here and the settings below fill in. Nothing you type leaves this page.</p>
+          <div class="field">
+            <label for="ssh-paste">Your ssh command from Vast.ai</label>
+            <input id="ssh-paste" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="ssh -p 41212 root@188.241.30.201 -L 8080:localhost:8080">
+            <small id="ssh-status">Using an example address until you paste yours.</small>
+          </div>
+          <p>In VS Code press <kbd>F1</kbd>, run <b>Remote-SSH: Open SSH Configuration File</b>, pick the first file offered, and add this block. Each new machine has a new address and port, so update those two lines every time you rent.</p>
+          <div class="code"><span class="where">~/.ssh/config</span><pre id="ssh-config"></pre></div>
+        </div></li>
+        <li><div>
+          <h3>Connect</h3>
+          <p>Press <kbd>F1</kbd>, run <b>Remote-SSH: Connect to Host</b>, choose <b>arena</b>. A new window opens. Answer <b>Linux</b> if asked for the platform and <b>Continue</b> if asked about the fingerprint. The bottom-left corner shows <code>SSH: arena</code> when you are in.</p>
+        </div></li>
+        <li><div>
+          <h3>Install the course on the rented machine</h3>
+          <p>In the remote window open <b>Terminal &gt; New Terminal</b>, replace <code>Your Name</code> and <code>you@example.com</code> in the first two lines, and paste the whole block. About 5 minutes. Your fork comes with every <code>answers.py</code> you have pushed so far.</p>
+          <div class="code"><span class="where">Terminal on the rented machine</span><pre>git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+cd ~
+git clone https://github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials.git
+cd ARENA_materials
+git remote add upstream https://github.com/ARENA-education/ARENA_materials.git
+./install_uv.sh --platform vastai
+.venv/bin/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE: see Troubleshooting')"
+code -r ~/ARENA_materials</pre></div>
+          <p>The check must print <code>arena_lib OK</code> and your GPU's name. If it says <code>NONE</code>, the machine breaks one of the two rules: destroy it and rent another (<a href="#trouble">Troubleshooting</a>). The last command reopens the window on the course folder. VS Code offers to install the Python and Jupyter extensions <b>on the remote machine</b>: accept. They are separate from the copies on your laptop.</p>
+        </div></li>
+        <li><div>
+          <h3>Bring your keys</h3>
+          <p>In a terminal <b>on your own computer</b> (not the remote window), inside <code>ARENA_materials</code>, copy your <code>.env</code> across. Then, in the remote terminal, spread it into the chapters as in section 3.</p>
+          <div class="code"><span class="where">Terminal on your own computer, inside ARENA_materials</span><pre>scp .env arena:ARENA_materials/</pre></div>
+          <div class="code"><span class="where">Terminal on the rented machine, inside ARENA_materials</span><pre>for d in chapter*/exercises; do cp .env "$d/"; done</pre></div>
+        </div></li>
+        <li><div>
+          <h3>Save your work, then stop or destroy the machine</h3>
+          <p>Push your answers to your fork exactly as in section 2. The next machine you rent gets them back when you clone your fork.</p>
+          <div class="code"><span class="where">Terminal on the rented machine, inside ARENA_materials</span><pre>git add "*answers.py"
+git commit -m "Week 8 answers"
+git push</pre></div>
+          <div class="scroll"><table>
+            <thead><tr><th>Button on Vast.ai</th><th>What happens</th><th>Use it when</th></tr></thead>
+            <tbody>
+              <tr><td><b>Stop</b></td><td>GPU charges end. Files are kept and you pay a small storage fee. The GPU may be rented by someone else when you come back.</td><td>You will continue within a day or two</td></tr>
+              <tr><td><b>Destroy</b></td><td>All charges end. Everything on the machine is deleted.</td><td>You have finished the week and pushed your work</td></tr>
+            </tbody>
+          </table></div>
+        </div></li>
+      </ol>
+
+      <div class="note bad">
+        <b>A running machine bills by the hour, whether or not you are using it.</b>
+        <span>Closing VS Code does not stop it. Check the Instances page before you walk away.</span>
+      </div>
+      <div class="note">
+        <b>Viewing web pages that run on the rented machine.</b>
+        <span>The Inspect log viewer (weeks 10 and 11, port 7575) and the RLVR playground (week 8, port 8088) open in your browser. In the remote VS Code window open the <b>Ports</b> panel, choose <b>Forward a Port</b>, enter the number, then open <code>http://localhost:7575</code> or <code>http://localhost:8088</code> on your laptop. Never start the playground with <code>--host 0.0.0.0</code>: that exposes it to the internet.</span>
+      </div>
+
+      <div class="done-row"><label><input type="checkbox" id="done-vast" data-done="vast"> I connected from VS Code and the check named my GPU</label></div>
+    </section>
+
+    <!-- ============================== TROUBLE ============================== -->
+    <section id="trouble">
+      <span class="eyebrow">Section 6</span>
+      <h2>Troubleshooting</h2>
+      <p class="lede">Type part of the error message. If nothing matches, send your instructor the full message and the output of the check line from section 1.</p>
+
+      <div class="field">
+        <label for="faq-search">Search the error list</label>
+        <input id="faq-search" type="search" autocomplete="off" placeholder="for example: kernel image, publickey, install_uv">
+        <small id="faq-count"></small>
+      </div>
+
+      <div class="faq-list" id="faq-list">
+        <details class="faq"><summary><code>./install_uv.sh</code>: "not recognized", "No such file or directory", or nothing happens (Windows)</summary><div>
+          <p>The command ran in PowerShell or outside the course folder. Open a <b>Git Bash</b> terminal in VS Code (section 1, step 1), go to the folder with <code>cd ~/Documents/ARENA_materials</code>, and run it again.</p>
+        </div></details>
+        <details class="faq"><summary><code>Permission denied</code> when running <code>./install_uv.sh</code></summary><div>
+          <p>The file lost its "executable" mark. Run it through bash instead: <code>bash install_uv.sh --platform local</code> (or <code>--platform vastai</code> on a rented machine).</p>
+        </div></details>
+        <details class="faq"><summary>The installer stops with <code>Not found: git curl</code></summary><div>
+          <p>Install the tools from section 1, step 1, then run the installer again.</p>
+        </div></details>
+        <details class="faq"><summary>The check says <code>GPU: NONE</code> on a rented machine, or "The NVIDIA driver on your system is too old"</summary><div>
+          <p>The machine's driver supports a CUDA version below 13.0, so PyTorch cannot use its GPU. Run <code>nvidia-smi</code>: the top line shows "CUDA Version". Below 13.0, destroy the machine and rent one from a template (section 5), which hides such offers.</p>
+        </div></details>
+        <details class="faq"><summary><code>CUDA error: no kernel image is available for execution on the device</code></summary><div>
+          <p>The GPU is too old for the course's PyTorch (a V100, P100, Titan V or GTX 10-series). Destroy the machine and rent an RTX 30-series or newer card (section 5).</p>
+        </div></details>
+        <details class="faq"><summary>Warnings about bf16, or very slow training, on an RTX 20-series or T4</summary><div>
+          <p>These cards have no hardware bf16. Weeks 1 to 7 are fine on them; for weeks 8 and 12 rent an RTX 30-series or newer card, or use Colab Pro.</p>
+        </div></details>
+        <details class="faq"><summary><code>sudo: command not found</code> when installing on a rented machine</summary><div>
+          <p>The machine uses an image without sudo. You are already the administrator there, so run <code>./install_uv.sh --platform runpod</code>, which does the same without sudo. Better: rent from one of the templates in section 5.</p>
+        </div></details>
+        <details class="faq"><summary>Every terminal on the rented machine opens inside tmux (a green bar at the bottom)</summary><div>
+          <p>Vast wraps terminals in tmux by default. Run <code>touch ~/.no_auto_tmux</code>, close the terminal, and open a new one. The templates in section 5 do this for you.</p>
+        </div></details>
+        <details class="faq"><summary><code>WARN: The following commands are shadowed by other commands in your PATH: uv uvx</code></summary><div>
+          <p>Harmless. The rented machine already had its own copy of uv. Either copy works.</p>
+        </div></details>
+        <details class="faq"><summary>"its Python environment isn't set up", or <code>No module named 'arena_lib'</code> on the first cell</summary><div>
+          <p>The notebook or file runs in a Python without the course installed. Check the kernel name at the top right of the Interactive Window: it must be <b>arena-env</b> or the one whose path contains <code>ARENA_materials/.venv</code>. If it is, run the installer again from inside <code>ARENA_materials</code>, then restart the kernel.</p>
+        </div></details>
+        <details class="faq"><summary>The first cell downloads files, or a second copy of the chapter appears</summary><div>
+          <p>Your <code>answers.py</code> is outside <code>ARENA_materials</code>, so the setup cell did not find the course folder and fetched the chapter instead. Move the file into the module's folder, next to <code>solutions.py</code>, delete the downloaded copy, and restart the kernel.</p>
+        </div></details>
+        <details class="faq"><summary>VS Code does not offer the <b>arena-env</b> kernel</summary><div>
+          <p>Press <kbd>F1</kbd>, run <b>Python: Select Interpreter</b>, and choose the entry with <code>ARENA_materials/.venv</code> in its path. If it is missing, press <kbd>F1</kbd> and run <b>Developer: Reload Window</b>. On a rented machine, make sure the Python and Jupyter extensions are installed on the remote side.</p>
+        </div></details>
+        <details class="faq"><summary><code>Permission denied (publickey)</code> when connecting to Vast.ai</summary><div>
+          <ul><li>The key was added to Vast after the machine was created. Account keys reach only new machines: destroy it and rent again, or add the key through the instance card's SSH settings.</li><li>The <code>IdentityFile</code> line in your SSH config does not point at <code>arena_key</code>.</li><li>You pasted the private key into Vast. It needs the <code>.pub</code> line.</li></ul>
+        </div></details>
+        <details class="faq"><summary>Connection timed out, or "Could not establish connection" to the rented machine</summary><div>
+          <p>The machine is stopped, still starting, or its address changed. Check that it reads Running on the Instances page, copy the ssh command again, and update <code>HostName</code> and <code>Port</code> in your SSH config (section 5, step 4).</p>
+        </div></details>
+        <details class="faq"><summary>No offers appear when I open a template</summary><div>
+          <p>Every suitable machine is rented right now. Try again in an hour, or open the next template up (it accepts all the cards the smaller one does, plus bigger ones).</p>
+        </div></details>
+        <details class="faq"><summary><code>CUDA out of memory</code></summary><div>
+          <p>Restart the kernel first: memory from earlier cells is often still held. If it returns, the module needs a bigger card than you rented (see the week card at the top), or another program is using the card. <code>nvidia-smi</code> shows what is running.</p>
+        </div></details>
+        <details class="faq"><summary><code>No space left on device</code> on a rented machine</summary><div>
+          <p>Downloaded models filled the disk. See what is there with <code>du -sh ${HF_HOME:-~/.cache/huggingface}/hub/*</code> (on Vast the models usually live in <code>/workspace/.hf_home</code>) and delete model folders you have finished with. The disk cannot be enlarged: for the next rental, use the template your week names.</p>
+        </div></details>
+        <details class="faq"><summary><code>403</code> or "Access to model ... is restricted" / "gated repo"</summary><div>
+          <p>You have not accepted that model's licence, or approval is still pending. Open the model's page on Hugging Face while signed in (section 3). Also check <code>HF_TOKEN</code> is set and copied into the chapters.</p>
+        </div></details>
+        <details class="faq"><summary><code>You must set your OpenRouter API key</code>, or a key reported missing</summary><div>
+          <p>The exercise did not find your <code>.env</code>. Run the copy line from section 3, check the key line, then restart the kernel. On a rented machine the file must be there too (section 5, step 7).</p>
+        </div></details>
+        <details class="faq"><summary>API error 400 or 404: "not a valid model ID", "No endpoints found" or "no longer available"</summary><div>
+          <p>The model named in the exercise has been retired. This is not your mistake. Look it up in <a href="#models">Model names for this course</a> (section 3) and use the replacement in your <code>answers.py</code>. If it is not listed, tell your instructor.</p>
+        </div></details>
+        <details class="faq"><summary>API error 401 or 402: "No auth credentials" or "Insufficient credits"</summary><div>
+          <p>401: the key in <code>.env</code> is wrong or incomplete; copy it again. 402: your OpenRouter balance or the key's credit limit is used up; add credit or raise the limit at <a href="https://openrouter.ai/keys" target="_blank" rel="noopener noreferrer">openrouter.ai/keys</a>.</p>
+        </div></details>
+        <details class="faq"><summary>"Please reduce the length of the input" and "Task interrupted" (week 11, Wikipedia agent)</summary><div>
+          <p>The agent read so many long pages that its conversation outgrew the model's limit, so Inspect stopped that run. Agent runs differ each time: run the cell again. If it keeps happening, lower <code>message_limit</code> in that task, for example from 80 to 40.</p>
+        </div></details>
+        <details class="faq"><summary><code>wandb: Enter your choice</code> or a Weights &amp; Biases login prompt</summary><div>
+          <p>Keep <code>WANDB_MODE=offline</code> in your <code>.env</code>, run the copy line from section 3, and restart the kernel. Or set <code>use_wandb=False</code> where the exercise offers it.</p>
+        </div></details>
+        <details class="faq"><summary><code>OSError: [WinError 1114]</code> ... <code>c10.dll</code> (Windows)</summary><div>
+          <p>Another library loaded before PyTorch. Move <code>import torch as t</code> to the very top of your file, above <code>datasets</code>, <code>pandas</code>, <code>plotly</code> and <code>circuitsvis</code>, then restart the kernel.</p>
+        </div></details>
+        <details class="faq"><summary>A cell hangs forever at "Map (num_proc=8)" or while tokenizing (Windows, macOS)</summary><div>
+          <p>Change <code>num_proc=8</code> (or <code>num_proc=min(8, os.cpu_count())</code>) to <code>num_proc=None</code> in that call and restart the kernel. Do not use <code>num_proc=1</code>: it still starts worker processes.</p>
+        </div></details>
+        <details class="faq"><summary><code>Expected all tensors to be on the same device</code>, or an operation "not implemented for MPS" (macOS)</summary><div>
+          <p>Add <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code> to your <code>.env</code>, run the copy line, and restart the kernel. If the device error remains, replace the <code>device = ...</code> line in the setup cell with <code>device = t.device("cpu")</code>.</p>
+        </div></details>
+        <details class="faq"><summary><code>No solution found</code> mentioning <code>torch</code> and <code>macosx_..._x86_64</code></summary><div>
+          <p>This is an Intel Mac, which the course's libraries no longer support. Use Colab (section 4) for the laptop weeks and a rented GPU (section 5) for the others.</p>
+        </div></details>
+        <details class="faq"><summary>"Your local changes to the following files would be overwritten by merge" when getting the new material</summary><div>
+          <p>Running an exercise rewrote one of the course's own files (for example, [3.2] writes its generated questions over <code>power-seeking_300_qs.json</code>). Save your answers first, put the course files back as they were, then pull again:</p>
+          <div class="code"><pre>git add "*answers.py"
+git commit -m "Save answers"
+git restore .
+git pull --no-rebase --no-edit upstream main</pre></div>
+          <p><code>git restore .</code> only resets files already saved in Git, so the commit just before it keeps your answers safe.</p>
+        </div></details>
+        <details class="faq"><summary><code>git push</code> fails: "Authentication failed", "Password authentication is not supported", or it asks for a password</summary><div>
+          <p>GitHub no longer accepts passwords from the terminal. Run <code>git push</code> in VS Code's own terminal, or use the <b>Sync Changes</b> button in VS Code's Source Control view: VS Code opens your browser to sign in to GitHub. On a rented machine this works through the remote VS Code window too.</p>
+        </div></details>
+        <details class="faq"><summary><code>git push</code> is rejected: "Updates were rejected because the remote contains work that you do not have"</summary><div>
+          <p>Your fork has commits this copy does not: you pushed from another computer, a rented machine, or Colab. Bring them in, then push: <code>git pull --no-rebase --no-edit</code> followed by <code>git push</code>.</p>
+        </div></details>
+        <details class="faq"><summary><code>warning: ... CRLF will be replaced by LF</code> when saving answers (Windows)</summary><div>
+          <p>Harmless. Windows and Git write line endings differently, and Git converts them for you.</p>
+        </div></details>
+        <details class="faq"><summary><code>error: remote upstream already exists</code></summary><div>
+          <p>Harmless: the link to the official course is already set up. Carry on with the next line.</p>
+        </div></details>
+        <details class="faq"><summary><code>nothing to commit, working tree clean</code> or <code>no changes added to commit</code></summary><div>
+          <p>There is nothing new to save: you have not changed any <code>answers.py</code> since your last commit, or you have not saved the file in VS Code yet (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd>).</p>
+        </div></details>
+        <details class="faq"><summary>"element 0 of tensors does not require grad"</summary><div>
+          <p>An earlier module in the same session switched gradients off. Restart the kernel and run only the current module's cells.</p>
+        </div></details>
+        <details class="faq"><summary>Plots do not appear, or show as blank boxes</summary><div>
+          <p>Restart the kernel and run the setup cell again. Interactive plots need an internet connection the first time. On a rented machine, very large plots can take several seconds to transfer.</p>
+        </div></details>
+      </div>
+
+      <div class="done-row"><label><input type="checkbox" id="done-trouble" data-done="trouble"> I know where to look when something breaks</label></div>
+    </section>
+  </main>
+</div>
+
+<script>
+{
+  "use strict";
+
+  /* ---- Vast.ai template share links. Paste each link from Vast (template card > three dots >
+     Copy template link) between the quotes and republish; an empty link shows the manual settings. ---- */
+  const VAST_TEMPLATE_LINKS = { a: "", b: "", c: "" };
+
+  const TEMPLATES = [
+    { id: "a", cls: "", name: "ARENA 16GB", size: "16 GB", disk: "80 GB", price: "about $0.15/h for an RTX A4000",
+      cards: "RTX A4000, RTX 4060 Ti 16 GB, RTX 4080, A4500",
+      use: "Week 2 if your laptop is slow; week 12 in reduced mode (cheapest); most optional chapter 1 and 4 modules" },
+    { id: "b", cls: "b", name: "ARENA 24GB", size: "24 GB", disk: "100 GB", price: "about $0.25–0.30/h for an RTX 3090",
+      cards: "RTX 3090, RTX 4090, RTX A5000, A10",
+      use: "Week 8 (RLHF and RLVR at full size); [1.3.2] to [1.3.4]" },
+    { id: "c", cls: "c", name: "ARENA 48GB", size: "40–80 GB", disk: "200 GB", price: "the most expensive: compare the $/hr column",
+      cards: "A100 40 or 80 GB, RTX A6000, L40S, A40",
+      use: "Week 4 Linear Probes; week 12 at full size (4.1 and 4.4)" }
+  ];
+
+  const COLAB = "https://colab.research.google.com/github/ARENA-education/ARENA_materials/blob/main/";
+  // laptop/colab/vast: short text for the table; colabTier: free | pro | mixed; vast: template id or ""
+  const WEEKS = [
+    { n: 1, title: "[0.2] CNNs & ResNets", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
+      detail: "Runs on a laptop CPU in about 5 minutes; a GPU only speeds up the optional bonus (about 36 minutes per epoch on a CPU). Downloads about 150 MB.",
+      prep: "A short primer on einops and einsum helps, because this is the first module.",
+      nb: [["0.2 CNNs & ResNets", "chapter0_fundamentals/exercises/part2_cnns/0.2_CNNs_%26_ResNets_exercises.ipynb"]], colabNote: "Free tier" },
+    { n: 2, title: "[1.1] Transformer from Scratch", laptop: "Slow for training", colab: "Free", colabTier: "free", vast: "a", keys: "None",
+      detail: "The training section needs a GPU: about 5 minutes on a 16 GB card (6.6 GB used) against about 3 hours on a laptop CPU. Free Colab is enough; or rent the 16 GB template for that section. Downloads about 600 MB.",
+      prep: "On Windows and macOS change num_proc=min(8, os.cpu_count()) to num_proc=None. Training curves draw inside the notebook: no Weights & Biases account needed.",
+      nb: [["1.1 Transformer from Scratch", "chapter1_transformer_interp/exercises/part1_transformer_from_scratch/1.1_Transformer_from_Scratch_exercises.ipynb"]], colabNote: "Free tier, with the T4 GPU" },
+    { n: 3, title: "[1.2] Intro to Mech Interp", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
+      detail: "Small models; about 3 minutes on a laptop CPU, 6.2 GB on a GPU. Downloads about 740 MB.",
+      prep: "Start with a fresh kernel.",
+      nb: [["1.2 Intro to Mech Interp", "chapter1_transformer_interp/exercises/part2_intro_to_mech_interp/1.2_Intro_to_Mech_Interp_exercises.ipynb"]], colabNote: "Free tier" },
+    { n: 4, title: "Choose one: Linear Probes, IOI, Grokking, OthelloGPT", laptop: "IOI, Grokking, OthelloGPT", colab: "Free (Linear Probes: Pro)", colabTier: "mixed", vast: "c", keys: "Linear Probes only: HF_TOKEN and Meta licences",
+      detail: "IOI (about 17 minutes on a CPU), Grokking and OthelloGPT (about 5 minutes each) run on a laptop or free Colab. Linear Probes loads 13-billion and 8-billion parameter models: 27 GB of GPU memory (14 GB in reduced mode), about 86 GB of downloads. Rent the 48 GB template for it.",
+      prep: "Choosing Linear Probes? Accept the two Meta licences in section 3 a week ahead. Its datasets download by themselves on the first run.",
+      nb: [["1.3.1 Linear Probes", "chapter1_transformer_interp/exercises/part31_linear_probes/1.3.1_Linear_Probes_exercises.ipynb"], ["1.4.1 IOI", "chapter1_transformer_interp/exercises/part41_indirect_object_identification/1.4.1_Indirect_Object_Identification_exercises.ipynb"], ["1.5.2 Grokking", "chapter1_transformer_interp/exercises/part52_grokking_and_modular_arithmetic/1.5.2_Grokking_%26_Modular_Arithmetic_exercises.ipynb"], ["1.5.3 OthelloGPT", "chapter1_transformer_interp/exercises/part53_othellogpt/1.5.3_OthelloGPT_exercises.ipynb"]], colabNote: "IOI, Grokking, OthelloGPT: free tier. Linear Probes: Pro, or rent a GPU." },
+    { n: 5, title: "[2.1] Intro to RL", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
+      detail: "No GPU needed; every cell finishes in seconds.",
+      prep: "If you do the optional bandits section, put it in a separate file.",
+      nb: [["2.1 Intro to RL", "chapter2_rl/exercises/part1_intro_to_rl/2.1_Intro_to_RL_exercises.ipynb"]], colabNote: "Free tier, no GPU needed" },
+    { n: 6, title: "[2.2.1] DQN and [2.2.2] VPG", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None (Weights & Biases optional)",
+      detail: "No GPU needed; training takes a minute or two.",
+      prep: "Set use_wandb=False in the main DQN run unless you have a Weights & Biases account.",
+      nb: [["2.2.1 DQN", "chapter2_rl/exercises/part21_dqn/2.2.1_DQN_exercises.ipynb"], ["2.2.2 VPG", "chapter2_rl/exercises/part22_vpg/2.2.2_VPG_exercises.ipynb"]], colabNote: "Free tier, no GPU needed" },
+    { n: 7, title: "[2.3.2] Goal Misgeneralisation", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
+      detail: "Under 1 GB of GPU memory; training takes about 13 minutes on a laptop CPU, under a minute on a GPU.",
+      prep: "Read the short 'Whirlwind tour of PPO' on the [2.3] PPO page first.",
+      nb: [["2.3.2 Goal Misgeneralisation", "chapter2_rl/exercises/part32_goal_misgen/2.3.2_Goal_Misgeneralisation_exercises.ipynb"]], colabNote: "Free tier" },
+    { n: 8, title: "[2.4.1] RLHF and [2.4.2] RLVR", laptop: "No", colab: "RLHF free; RLVR Pro", colabTier: "mixed", vast: "b", keys: "None",
+      detail: "RLHF uses 13 GB of GPU memory (5.4 GB in reduced mode); RLVR uses 16 GB (9.9 GB reduced) and needs an RTX 30-series or newer card for bf16. One 24 GB machine runs both at full size in about 10 minutes of compute.",
+      prep: "Do RLHF first. Stop the RLVR playground before you start training.",
+      nb: [["2.4.1 RLHF", "chapter2_rl/exercises/part4_rlhf/2.4.1_RLHF_exercises.ipynb"], ["2.4.2 RLVR", "chapter2_rl/exercises/part42_rlvr/2.4.2_RLVR_exercises.ipynb"]], colabNote: "RLHF: free tier. RLVR: Pro recommended (the T4 has no bf16), or rent a GPU." },
+    { n: 9, title: "[3.1] Intro to Evals and [3.2] Dataset Generation", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
+      detail: "API calls only. A full run of the solutions costs about $0.25 for both modules.",
+      prep: "Finish section 3 first, with a credit limit on your key. For the alignment-faking replication in 3.1, use deepseek/deepseek-chat-v3.1 (section 3, Model names).",
+      nb: [["3.1 Intro to Evals", "chapter3_llm_evals/exercises/part1_intro_to_evals/3.1_Intro_to_Evals_exercises.ipynb"], ["3.2 Dataset Generation", "chapter3_llm_evals/exercises/part2_dataset_generation/3.2_Dataset_Generation_exercises.ipynb"]], colabNote: "Free tier, once the key is in Colab secrets" },
+    { n: 10, title: "[3.3] Running Evals with Inspect", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
+      detail: "API calls only; a full run costs a few cents. Keep sample counts small when you experiment.",
+      prep: "Optional: the Inspect AI extension for VS Code shows evaluation logs.",
+      nb: [["3.3 Running Evals with Inspect", "chapter3_llm_evals/exercises/part3_running_evals_with_inspect/3.3_Running_Evals_with_Inspect_exercises.ipynb"]], colabNote: "Free tier; log viewing needs the bundle command" },
+    { n: 11, title: "[3.4] LLM Agents", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
+      detail: "API calls plus Wikipedia lookups; about $1 for a full run.",
+      prep: "Each agent run is bounded, so a stuck agent stops by itself; keep the credit limit on your key anyway.",
+      nb: [["3.4 LLM Agents", "chapter3_llm_evals/exercises/part4_llm_agents/3.4_LLM_Agents_exercises.ipynb"]], colabNote: "Free tier" },
+    { n: 12, title: "[4.1] Emergent Misalignment, [4.2] Science of Misalignment, [4.4] Persona Vectors", laptop: "4.2 only", colab: "4.1 and 4.2 free; 4.4 Pro", colabTier: "mixed", vast: "c", keys: "OPENROUTER_API_KEY and HF_TOKEN",
+      detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The 48 GB template runs both as written; the 16 GB template runs both in reduced mode for less money, with slightly different numbers.",
+      prep: "Put both keys in .env on the rented machine too. Accept the Gemma licences for 4.4 (section 3). In 4.2, use the replacement model names from section 3.",
+      nb: [["4.1 Emergent Misalignment", "chapter4_alignment_science/exercises/part1_emergent_misalignment/4.1_Emergent_Misalignment_exercises.ipynb"], ["4.2 Science of Misalignment", "chapter4_alignment_science/exercises/part2_science_of_misalignment/4.2_Science_of_Misalignment_exercises.ipynb"], ["4.4 Persona Vectors", "chapter4_alignment_science/exercises/part4_persona_vectors/4.4_LLM_Psychology_%26_Persona_Vectors_exercises.ipynb"]], colabNote: "4.1 and 4.2: free tier. 4.4: Pro, or rent a GPU." }
+  ];
+
+  function store(key, value) {
+    try {
+      if (value === undefined) return window.localStorage.getItem("arena-setup." + key);
+      window.localStorage.setItem("arena-setup." + key, value);
+    } catch (e) { /* private window or blocked storage: the page works without it */ }
+    return null;
+  }
+  function el(tag, attrs, children) {
+    const node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "text") node.textContent = attrs[k]; else node.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { node.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return node;
+  }
+  function tplById(id) { return TEMPLATES.find(function (t) { return t.id === id; }); }
+
+  /* ---- operating system switch ---- */
+  function detectOS() {
+    const p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || "").toLowerCase();
+    if (p.indexOf("win") !== -1) return "windows";
+    if (p.indexOf("mac") !== -1 || p.indexOf("iphone") !== -1 || p.indexOf("ipad") !== -1) return "mac";
+    return "linux";
+  }
+  function setOS(os) {
+    document.body.setAttribute("data-os", os);
+    document.querySelectorAll("[data-set-os]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-set-os") === os));
+    });
+    store("os", os);
+  }
+  document.querySelectorAll("[data-set-os]").forEach(function (b) {
+    b.addEventListener("click", function () { setOS(b.getAttribute("data-set-os")); });
+  });
+  const savedOS = store("os");
+  setOS(savedOS === "windows" || savedOS === "mac" || savedOS === "linux" ? savedOS : detectOS());
+
+  /* ---- Vast template cards ---- */
+  const tplBox = document.getElementById("tpls");
+  let anyLink = false;
+  TEMPLATES.forEach(function (t) {
+    const link = VAST_TEMPLATE_LINKS[t.id] || "";
+    if (link) anyLink = true;
+    const weeksUsing = WEEKS.filter(function (w) { return w.vast === t.id; }).map(function (w) { return w.n; });
+    const dl = el("dl", {}, [
+      el("dt", { text: "For" }), el("dd", { text: t.use }),
+      el("dt", { text: "Cards" }), el("dd", { text: t.cards }),
+      el("dt", { text: "Disk" }), el("dd", { text: t.disk }),
+      el("dt", { text: "Price" }), el("dd", { text: t.price })
+    ]);
+    const btn = link
+      ? el("a", { "class": "btn", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open " + t.name + " on Vast.ai" })
+      : el("span", { "class": "btn off", text: "Link coming from your instructor: use the manual settings below" });
+    tplBox.appendChild(el("div", { "class": "tpl " + t.cls, id: "tpl-" + t.id }, [
+      el("h3", { text: t.name }),
+      el("span", { "class": "size", text: t.size }),
+      el("span", { "class": "hint", text: weeksUsing.length ? "Course weeks: " + weeksUsing.join(", ") : "" }),
+      dl, btn
+    ]));
+  });
+  if (!anyLink) document.getElementById("manual").open = true;
+
+  /* ---- week picker ---- */
+  const PILLS = { free: ["", "Free"], pro: ["pro", "Pro"], mixed: ["pro", "Partly Pro"] };
+  const weeksBox = document.getElementById("weeks"), card = document.getElementById("week-card");
+  function vastText(w) { const t = tplById(w.vast); return t ? t.name + " template (" + t.size + ")" : "Not needed"; }
+  function showWeek(n) {
+    const w = WEEKS[n - 1];
+    weeksBox.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.value) === n)); });
+    card.textContent = "";
+    card.appendChild(el("div", {}, [el("span", { "class": "eyebrow", text: "Week " + w.n }), el("h3", { text: w.title })]));
+    const vastDd = el("dd");
+    if (w.vast) { vastDd.appendChild(el("a", { href: "#tpl-" + w.vast, text: vastText(w) })); } else { vastDd.textContent = "Not needed"; }
+    const dl = el("dl", {}, [
+      el("dt", { text: "Laptop" }), el("dd", { text: w.laptop }),
+      el("dt", { text: "Colab" }), el("dd", {}, [el("span", { "class": "pill " + PILLS[w.colabTier][0], text: PILLS[w.colabTier][1] }), " " + w.colab]),
+      el("dt", { text: "Vast.ai" }), vastDd,
+      el("dt", { text: "Keys" }), el("dd", { text: w.keys }),
+      el("dt", { text: "Details" }), el("dd", { text: w.detail }),
+      el("dt", { text: "Before you start" }), el("dd", { text: w.prep })
+    ]);
+    card.appendChild(dl);
+    store("week", String(n));
+  }
+  WEEKS.forEach(function (w) {
+    const b = el("button", { type: "button", value: String(w.n), "aria-pressed": "false", "aria-label": "Week " + w.n, text: String(w.n) });
+    b.addEventListener("click", function () { showWeek(w.n); });
+    weeksBox.appendChild(b);
+  });
+  const savedWeek = Number(store("week"));
+  showWeek(savedWeek >= 1 && savedWeek <= 12 ? savedWeek : 1);
+
+  const weekTable = document.getElementById("week-table"), colabTable = document.getElementById("colab-table");
+  WEEKS.forEach(function (w) {
+    weekTable.appendChild(el("tr", {}, [
+      el("td", { "class": "num", text: String(w.n) }), el("td", { text: w.title }), el("td", { text: w.laptop }),
+      el("td", {}, [el("span", { "class": "pill " + PILLS[w.colabTier][0], text: PILLS[w.colabTier][1] })]),
+      el("td", { text: w.vast ? tplById(w.vast).name : "–" }), el("td", { text: w.keys })
+    ]));
+    const links = el("td");
+    w.nb.forEach(function (pair, i) {
+      if (i) links.appendChild(el("br"));
+      links.appendChild(el("a", { href: COLAB + pair[1], target: "_blank", rel: "noopener noreferrer", text: pair[0] }));
+    });
+    colabTable.appendChild(el("tr", {}, [el("td", { "class": "num", text: String(w.n) }), links, el("td", { text: w.colabNote })]));
+  });
+
+  /* ---- copy buttons ---- */
+  document.querySelectorAll(".code").forEach(function (box) {
+    const pre = box.querySelector("pre");
+    const btn = el("button", { type: "button", "class": "copy", text: "Copy" });
+    btn.addEventListener("click", function () {
+      const text = pre.textContent;
+      function ok() { btn.textContent = "Copied"; setTimeout(function () { btn.textContent = "Copy"; }, 1400); }
+      function fallback() {
+        const range = document.createRange(); range.selectNodeContents(pre);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+        btn.textContent = "Selected: press Ctrl/Cmd+C"; setTimeout(function () { btn.textContent = "Copy"; }, 2600);
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
+      } catch (e) { fallback(); }
+    });
+    box.appendChild(btn);
+  });
+
+  /* ---- GitHub username fills the fork commands ---- */
+  const ghIn = document.getElementById("gh-user"), ghStatus = document.getElementById("gh-status");
+  function renderGH() {
+    const raw = ghIn.value.trim().replace(/^@/, "").replace(/^https?:\/\/(www\.)?github\.com\//i, "").split("/")[0];
+    const ok = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(raw);
+    const name = ok ? raw : "YOUR-USERNAME";
+    document.querySelectorAll(".ghu").forEach(function (n) { n.textContent = name; });
+    ghStatus.textContent = !raw ? "Type it here and every command on this page fills in. Nothing you type leaves this page."
+      : ok ? "The commands on this page now use " + name + "."
+      : "That does not look like a GitHub username: letters, digits and hyphens only.";
+    if (ok) store("gh", raw);
+  }
+  const savedGH = store("gh");
+  if (savedGH) ghIn.value = savedGH;
+  ghIn.addEventListener("input", renderGH);
+  renderGH();
+
+  /* ---- SSH config from a pasted Vast.ai command ---- */
+  const sshIn = document.getElementById("ssh-paste"), sshStatus = document.getElementById("ssh-status");
+  function renderSSH() {
+    const raw = sshIn.value.trim();
+    let host = "188.241.30.201", port = "41212", user = "root", good = false;
+    if (raw) {
+      const who = raw.match(/([A-Za-z0-9_.-]+)@([A-Za-z0-9_.:-]+)/), p = raw.match(/-p\s*(\d{1,5})/);
+      if (who && p) { user = who[1]; host = who[2]; port = p[1]; good = true; }
+    }
+    sshStatus.textContent = !raw ? "Using an example address until you paste yours."
+      : good ? "Found address " + host + " and port " + port + "."
+      : "That does not look like the Vast.ai command. It should contain -p, a port number, and root@ followed by an address.";
+    document.getElementById("ssh-config").textContent = "Host arena\n    HostName " + host + "\n    Port " + port + "\n    User " + user + "\n    IdentityFile ~/.ssh/arena_key\n    ServerAliveInterval 30";
+  }
+  sshIn.addEventListener("input", renderSSH);
+  renderSSH();
+
+  /* ---- progress ticks ---- */
+  const boxes = document.querySelectorAll("[data-done]");
+  function renderProgress() {
+    let done = 0;
+    boxes.forEach(function (b) {
+      const tick = document.querySelector('[data-tick="' + b.getAttribute("data-done") + '"]');
+      if (tick) tick.classList.toggle("done", b.checked);
+      if (b.checked) done += 1;
+    });
+    document.getElementById("meter").style.width = (100 * done / boxes.length) + "%";
+    document.getElementById("meter-text").textContent = done + " of " + boxes.length + " setup steps done";
+  }
+  boxes.forEach(function (b) {
+    b.checked = store("done." + b.getAttribute("data-done")) === "1";
+    b.addEventListener("change", function () { store("done." + b.getAttribute("data-done"), b.checked ? "1" : "0"); renderProgress(); });
+  });
+  renderProgress();
+
+  /* ---- troubleshooting search ---- */
+  const faqs = Array.prototype.slice.call(document.querySelectorAll("#faq-list details")), faqCount = document.getElementById("faq-count");
+  document.getElementById("faq-search").addEventListener("input", function (e) {
+    const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
+    const hits = faqs.map(function (d) {
+      const text = d.textContent.toLowerCase();
+      return words.every(function (w) { return text.indexOf(w) !== -1; });
+    });
+    const shown = hits.filter(Boolean).length;
+    faqs.forEach(function (d, i) {
+      d.hidden = !hits[i];
+      d.open = hits[i] && words.length > 0 && shown <= 3;
+    });
+    faqCount.textContent = words.length ? shown + " of " + faqs.length + " entries match" : "";
+  });
+
+  /* ---- section navigation ---- */
+  const jump = document.getElementById("jump");
+  jump.addEventListener("change", function () { location.hash = jump.value; });
+  const railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail a"));
+  const sections = Array.prototype.slice.call(document.querySelectorAll("main > section"));
+  function syncSection() {
+    let active = sections[0].id;
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 20) {
+      active = sections[sections.length - 1].id;
+    } else {
+      const line = document.querySelector(".bar").offsetHeight + 60;
+      sections.forEach(function (s) { if (s.getBoundingClientRect().top <= line) active = s.id; });
+    }
+    railLinks.forEach(function (a) { a.classList.toggle("here", a.getAttribute("href") === "#" + active); });
+    jump.value = active;
+  }
+  window.addEventListener("scroll", syncSection, { passive: true });
+  window.addEventListener("resize", syncSection, { passive: true });
+  syncSection();
+}
+</script>
+</body>
+</html>
