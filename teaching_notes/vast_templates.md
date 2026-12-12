@@ -129,8 +129,17 @@ These are referral links: each opens the newest template with that name, so edit
 new link, but renaming one breaks its link. Logged out, Vast does not return the template (the request
 goes to user "undefined"), so participants must sign in to Vast before opening a link; the guide says so.
 
-## Test once
+## Test rental (done 2026-12-12)
 
-Rent the cheapest offer from **AISM ARENA 16GB** and follow section 5 of the guide end to end (connect,
-clone, `./install_uv.sh --platform vastai`, check line). It should print an Ampere-or-newer GPU name.
-Destroy it afterwards.
+An RTX A4000 from **AISM ARENA 16GB**, set up by following section 5 of the guide:
+
+- GPU: RTX A4000, 16 GB, driver 615.71 (`nvidia-smi` on this driver printed no "CUDA Version" line, so the
+  guide's troubleshooting checks the driver version, 580 or higher, instead).
+- On-start script ran: `~/.no_auto_tmux` present, terminals outside tmux, `import cv2` works (OpenCV 5.1.0;
+  apt installs GLib as `libglib2.0-0t64` on this image's Ubuntu, so a `dpkg -l libglib2.0-0` check misses it).
+- `./install_uv.sh --platform vastai` completed; new terminals open with `.venv` active.
+- Keys loaded from `ARENA_materials/.env` (copied with `scp`), checked through `arena_lib.setup('4.4')`.
+- `chapter2_rl/exercises/part42_rlvr/solutions.py` (RLVR, bf16, the 16 GB reduced mode) ran to the end.
+
+Caveat: the machine cloned the instructor's fork without a Sync fork first, so it ran the fork's `main` at
+`c4ec0b19`, behind upstream on that day. Repeat the test after a template or `requirements.txt` change.
