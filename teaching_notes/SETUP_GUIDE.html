@@ -635,21 +635,25 @@ git config --global user.email "you@example.com"
 cd ~
 git clone https://github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials.git
 cd ARENA_materials
-./install_uv.sh --platform vastai
-.venv/bin/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE: see Troubleshooting')"
-code -r ~/ARENA_materials</pre></div>
-          <p>The check must print <code>arena_lib OK</code> and your GPU's name. If it says <code>NONE</code>, the machine breaks one of the two rules: destroy it and rent another (<a href="#trouble">Troubleshooting</a>). The last command reopens the window on the course folder. VS Code offers to install the Python and Jupyter extensions <b>on the remote machine</b>: accept. They are separate from the copies on your laptop.</p>
+./install_uv.sh --platform vastai</pre></div>
+          <p>Then activate the environment and check it. New terminals on this machine activate it by themselves from now on.</p>
+          <div class="code"><span class="where">Same terminal, inside ARENA_materials</span><pre>source .venv/bin/activate
+python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'NONE: see Troubleshooting')"</pre></div>
+          <p>The check must print <code>arena_lib OK</code> and your GPU's name. If it says <code>NONE</code>, the machine breaks one of the two rules: destroy it and rent another (<a href="#trouble">Troubleshooting</a>).</p>
+          <p>If the Explorer on the left shows no folder yet, click <b>Open Folder</b> and keep the default, <code>/root</code>: the course is in <code>ARENA_materials</code> inside it, and the installer has told VS Code to use the course's environment there. VS Code offers to install the Python and Jupyter extensions <b>on the remote machine</b>: accept. They are separate from the copies on your laptop.</p>
         </div></li>
         <li><div>
           <h3>Bring your keys</h3>
           <p>In a terminal <b>on your own computer</b> (not the remote window), inside <code>ARENA_materials</code>, copy your <code>.env</code> across. Then, in the remote terminal, spread it into the chapters as in section 3.</p>
           <div class="code"><span class="where">Terminal on your own computer, inside ARENA_materials</span><pre>scp .env arena:ARENA_materials/</pre></div>
-          <div class="code"><span class="where">Terminal on the rented machine, inside ARENA_materials</span><pre>for d in chapter*/exercises; do cp .env "$d/"; done</pre></div>
+          <div class="code"><span class="where">Terminal on the rented machine</span><pre>cd ~/ARENA_materials
+for d in chapter*/exercises; do cp .env "$d/"; done</pre></div>
         </div></li>
         <li><div>
           <h3>Save your work, then stop or destroy the machine</h3>
           <p>Push your answers to your fork exactly as in section 2. The next machine you rent gets them back when you clone your fork.</p>
-          <div class="code"><span class="where">Terminal on the rented machine, inside ARENA_materials</span><pre>git add "*answers.py"
+          <div class="code"><span class="where">Terminal on the rented machine</span><pre>cd ~/ARENA_materials
+git add "*answers.py"
 git commit -m "Week 8 answers"
 git push</pre></div>
           <div class="scroll"><table>
