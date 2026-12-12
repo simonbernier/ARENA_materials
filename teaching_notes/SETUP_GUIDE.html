@@ -306,7 +306,7 @@ git remote add upstream https://github.com/ARENA-education/ARENA_materials.git</
 git clone https://github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials.git
 cd ARENA_materials
 git remote add upstream https://github.com/ARENA-education/ARENA_materials.git</pre></div>
-          <p class="hint">Keep the course in your home folder (<span data-os="windows"><code>C:\Users\your-name</code></span><span data-os="mac"><code>/Users/your-name</code></span><span data-os="linux"><code>/home/your-name</code></span>), as written. Desktop and Documents are often synced by OneDrive or iCloud, which slows the install down and can break it.</p>
+          <p class="hint">Keep the course in your home folder (<span data-os="windows"><code>C:\Users\your-name</code></span><span data-os="mac"><code>/Users/your-name</code></span><span data-os="linux"><code>/home/your-name</code></span>), as written.<span data-os="windows"> Desktop and Documents are often synced by OneDrive, which slows the install down and can break it.</span><span data-os="mac"> Desktop and Documents are often synced by iCloud, which slows the install down and can break it.</span></p>
         </div></li>
 
         <li><div>
@@ -331,9 +331,11 @@ git remote add upstream https://github.com/ARENA-education/ARENA_materials.git</
 
         <li><div>
           <h3>Check that it worked</h3>
-          <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>.venv/Scripts/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else ('Apple MPS' if torch.backends.mps.is_available() else 'none (CPU only)'))"</pre></div>
-          <div class="code" data-os="mac linux"><span class="where">Terminal, inside ARENA_materials</span><pre>.venv/bin/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else ('Apple MPS' if torch.backends.mps.is_available() else 'none (CPU only)'))"</pre></div>
-          <p>The first line must start with <code>arena_lib OK</code>. The second names your GPU, says <code>Apple MPS</code> on a Mac, or says <code>none (CPU only)</code> on most laptops: that is fine, the GPU weeks run on Colab or Vast.ai. Any error: look it up in <a href="#trouble">Troubleshooting</a>.</p>
+          <div class="code" data-os="windows"><span class="where">Git Bash terminal, inside ARENA_materials</span><pre>.venv/Scripts/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none (CPU only)')"</pre></div>
+          <div class="code" data-os="mac"><span class="where">Terminal, inside ARENA_materials</span><pre>.venv/bin/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', 'Apple MPS' if torch.backends.mps.is_available() else 'none (CPU only)')"</pre></div>
+          <div class="code" data-os="linux"><span class="where">Terminal, inside ARENA_materials</span><pre>.venv/bin/python -c "import torch, arena_lib; print('arena_lib OK, torch', torch.__version__); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'none (CPU only)')"</pre></div>
+          <p data-os="windows linux">The first line must start with <code>arena_lib OK</code>. The second names your NVIDIA graphics card, or says <code>none (CPU only)</code> on most laptops: that is fine, the GPU weeks run on Colab or Vast.ai. Any error: look it up in <a href="#trouble">Troubleshooting</a>.</p>
+          <p data-os="mac">The first line must start with <code>arena_lib OK</code>. The second says <code>Apple MPS</code>, your Mac's own GPU. The weeks that need an NVIDIA GPU run on Colab or Vast.ai. Any error: look it up in <a href="#trouble">Troubleshooting</a>.</p>
         </div></li>
       </ol>
 
@@ -399,7 +401,7 @@ code --install-extension charliermarsh.ruff</pre></div>
           <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>git add "*answers.py"
 git commit -m "Week 1 answers"
 git push</pre></div>
-          <p>The first <code>git push</code> asks you to sign in to GitHub in your browser. Approve the request, which comes from Visual Studio Code or Git Credential Manager, and it remembers you. Check the result on <code>github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials</code>.</p>
+          <p>The first <code>git push</code> asks you to sign in to GitHub in your browser. Approve the request, which comes from <span data-os="windows">Git Credential Manager or Visual Studio Code</span><span data-os="mac linux">Visual Studio Code</span>, and it remembers you. Check the result on <code>github.com/<span class="ghu">YOUR-USERNAME</span>/ARENA_materials</code>.</p>
         </div></li>
         <li><div>
           <h3>Get the new material each week</h3>
@@ -447,7 +449,7 @@ git push
           <p>All your keys live in one file, <code>.env</code>, in the top folder of the course. Every module's setup cell reads it from there, whichever chapter you are in. The course ships a template for it, <code>.env.example</code>: copy it and open the copy. (The first line copies the template only if you have no <code>.env</code> yet, so it is safe to run again.)</p>
           <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>[ -f .env ] || cp .env.example .env
 code .env</pre></div>
-          <p>Each key has a line that starts with <code># </code>. To fill one in, delete the <code># </code> and replace the dummy value with your key, with no quotes and no spaces: <code># HF_TOKEN=hf_...</code> becomes <code>HF_TOKEN=hf_</code> followed by your token. Leave the lines of keys you do not have as they are. Put keys only in <code>.env</code>, never in <code>.env.example</code>: the template is part of your public fork. No Weights &amp; Biases account? Add a line <code>WANDB_MODE=offline</code>. Keep the file open for the next two steps, and save with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd> after each.</p>
+          <p>Each key has a line that starts with <code># </code>. To fill one in, delete the <code># </code> and replace the dummy value with your key, with no quotes and no spaces: <code># HF_TOKEN=hf_...</code> becomes <code>HF_TOKEN=hf_</code> followed by your token. Leave the lines of keys you do not have as they are. Put keys only in <code>.env</code>, never in <code>.env.example</code>: the template is part of your public fork. No Weights &amp; Biases account? Add a line <code>WANDB_MODE=offline</code>. Keep the file open for the next two steps, and save with <kbd data-os="windows linux">Ctrl</kbd><kbd data-os="mac">Cmd</kbd> + <kbd>S</kbd> after each.</p>
           <p class="hint">If you skip this step, the first module that needs a key creates <code>.env</code> from the same template and tells you which key is missing.</p>
         </div></li>
         <li><div>
@@ -585,12 +587,12 @@ cat ~/.ssh/arena_key.pub</pre></div>
             <input id="ssh-paste" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="ssh -p 41212 root@188.241.30.201 -L 8080:localhost:8080">
             <small id="ssh-status">Using an example address until you paste yours.</small>
           </div>
-          <p>In VS Code press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> to open the Command Palette, run <b>Remote-SSH: Open SSH Configuration File</b>, pick the first file offered, and add this block. Each new machine has a new address and port, so update those two lines every time you rent.</p>
+          <p>In VS Code press <kbd data-os="windows linux">Ctrl</kbd><kbd data-os="mac">Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> to open the Command Palette, run <b>Remote-SSH: Open SSH Configuration File</b>, pick the first file offered, and add this block. Each new machine has a new address and port, so update those two lines every time you rent.</p>
           <div class="code"><span class="where">~/.ssh/config</span><pre id="ssh-config"></pre></div>
         </div></li>
         <li><div>
           <h3>Connect</h3>
-          <p>Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run <b>Remote-SSH: Connect to Host</b>, choose <b>arena</b>. A new window opens. Answer <b>Linux</b> if asked for the platform and <b>Continue</b> if asked about the fingerprint, which is normal the first time you connect to a new machine. The bottom-left corner shows <code>SSH: arena</code> when you are in.</p>
+          <p>Press <kbd data-os="windows linux">Ctrl</kbd><kbd data-os="mac">Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run <b>Remote-SSH: Connect to Host</b>, choose <b>arena</b>. A new window opens. Answer <b>Linux</b> if asked for the platform and <b>Continue</b> if asked about the fingerprint, which is normal the first time you connect to a new machine. The bottom-left corner shows <code>SSH: arena</code> when you are in.</p>
         </div></li>
         <li><div>
           <h3>Install the course on the rented machine</h3>
@@ -659,7 +661,7 @@ git push</pre></div>
       </div>
 
       <div class="faq-list" id="faq-list">
-        <details class="faq"><summary><code>./install_uv.sh</code>: "not recognized", "No such file or directory", or nothing happens (Windows)</summary><div>
+        <details class="faq" data-os="windows"><summary><code>./install_uv.sh</code>: "not recognized", "No such file or directory", or nothing happens</summary><div>
           <p>The command ran in PowerShell or outside the course folder. Open a <b>Git Bash</b> terminal in VS Code (section 1, step 1), go to the course folder with <code>cd ~/ARENA_materials</code>, and run it again.</p>
         </div></details>
         <details class="faq"><summary><code>Permission denied</code> when running <code>./install_uv.sh</code></summary><div>
@@ -668,8 +670,8 @@ git push</pre></div>
         <details class="faq"><summary>The installer stops with <code>Not found: git curl</code></summary><div>
           <p>Install the tools from section 1, step 1, then run the installer again.</p>
         </div></details>
-        <details class="faq"><summary><code>Failed to build hdbscan</code>, or <code>No such file or directory: 'cc'</code> during the install (Linux)</summary><div>
-          <p>Your Linux computer has an ARM processor, and one library has no ready-made version for it, so it must be compiled. Install a compiler with <code>sudo apt-get install -y build-essential</code>, then run the installer again.</p>
+        <details class="faq" data-os="linux"><summary><code>Failed to build hdbscan</code>, or <code>No such file or directory: 'cc'</code> during the install</summary><div>
+          <p>Your computer has an ARM processor, and one library has no ready-made version for it, so it must be compiled. Install a compiler with <code>sudo apt-get install -y build-essential</code>, then run the installer again.</p>
         </div></details>
         <details class="faq"><summary><code>Repository not found</code>, or Git asks for a username and password, when downloading your fork</summary><div>
           <p>The address has a wrong username, or the fork does not exist yet. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> to leave a password prompt, create the fork and type your username in the box (section 1, step 2), then copy the block again.</p>
@@ -699,7 +701,7 @@ git push</pre></div>
           <p>Your <code>answers.py</code> is outside <code>ARENA_materials</code>, so the setup cell did not find the course folder and fetched the chapter instead. Move the file into the module's folder, next to <code>solutions.py</code>, delete the downloaded copy, and restart the kernel.</p>
         </div></details>
         <details class="faq"><summary>VS Code does not offer the <b>arena-env</b> kernel</summary><div>
-          <p>Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run <b>Python: Select Interpreter</b>, and choose the entry with <code>ARENA_materials/.venv</code> in its path. If it is missing, press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> and run <b>Developer: Reload Window</b>. On a rented machine, make sure the Python and Jupyter extensions are installed on the remote side.</p>
+          <p>Press <kbd data-os="windows linux">Ctrl</kbd><kbd data-os="mac">Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run <b>Python: Select Interpreter</b>, and choose the entry with <code>ARENA_materials/.venv</code> in its path. If it is missing, press <kbd data-os="windows linux">Ctrl</kbd><kbd data-os="mac">Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> and run <b>Developer: Reload Window</b>. On a rented machine, make sure the Python and Jupyter extensions are installed on the remote side.</p>
         </div></details>
         <details class="faq"><summary><code>Permission denied (publickey)</code> when connecting to Vast.ai</summary><div>
           <ul><li>The key was added to Vast after the machine was created. Account keys reach only new machines: destroy it and rent again, or add the key through the instance card's SSH settings.</li><li>The <code>IdentityFile</code> line in your SSH config does not point at <code>arena_key</code>.</li><li>You pasted the private key into Vast. It needs the <code>.pub</code> line.</li></ul>
@@ -742,16 +744,16 @@ git push</pre></div>
         <details class="faq"><summary><code>wandb: Enter your choice</code> or a Weights &amp; Biases login prompt</summary><div>
           <p>Add the line <code>WANDB_MODE=offline</code> to your <code>.env</code>, restart the kernel, and run the setup cell again. Or set <code>use_wandb=False</code> where the exercise offers it.</p>
         </div></details>
-        <details class="faq"><summary><code>OSError: [WinError 1114]</code> ... <code>c10.dll</code> (Windows)</summary><div>
+        <details class="faq" data-os="windows"><summary><code>OSError: [WinError 1114]</code> ... <code>c10.dll</code></summary><div>
           <p>Another library loaded before PyTorch. Move <code>import torch as t</code> to the very top of your file, above <code>datasets</code>, <code>pandas</code>, <code>plotly</code> and <code>circuitsvis</code>, then restart the kernel.</p>
         </div></details>
-        <details class="faq"><summary>A cell hangs forever at "Map (num_proc=8)" or while tokenizing (Windows, macOS)</summary><div>
+        <details class="faq" data-os="windows mac"><summary>A cell hangs forever at "Map (num_proc=8)" or while tokenizing</summary><div>
           <p>Change <code>num_proc=8</code> (or <code>num_proc=min(8, os.cpu_count())</code>) to <code>num_proc=None</code> in that call and restart the kernel. Do not use <code>num_proc=1</code>: it still starts worker processes.</p>
         </div></details>
-        <details class="faq"><summary><code>Expected all tensors to be on the same device</code>, or an operation "not implemented for MPS" (macOS)</summary><div>
+        <details class="faq" data-os="mac"><summary><code>Expected all tensors to be on the same device</code>, or an operation "not implemented for MPS"</summary><div>
           <p>Add <code>PYTORCH_ENABLE_MPS_FALLBACK=1</code> to your <code>.env</code>, restart the kernel, and run the setup cell again. If the device error remains, replace the <code>device = ...</code> line in the setup cell with <code>device = t.device("cpu")</code>.</p>
         </div></details>
-        <details class="faq"><summary><code>No solution found</code> mentioning <code>torch</code> and <code>macosx_..._x86_64</code></summary><div>
+        <details class="faq" data-os="mac"><summary><code>No solution found</code> mentioning <code>torch</code> and <code>macosx_..._x86_64</code></summary><div>
           <p>This is an Intel Mac, which the course's libraries no longer support. Use Colab (section 4) for the laptop weeks and a rented GPU (section 5) for the others.</p>
         </div></details>
         <details class="faq"><summary>"Your local changes to the following files would be overwritten by merge" when getting the new material</summary><div>
@@ -774,14 +776,14 @@ git push</pre></div>
         <details class="faq"><summary><code>git push</code> is rejected: "Updates were rejected because the remote contains work that you do not have"</summary><div>
           <p>Your fork has commits this copy does not: you pushed from another computer, a rented machine, or Colab. Bring them in, then push: <code>git pull --no-rebase --no-edit</code> followed by <code>git push</code>.</p>
         </div></details>
-        <details class="faq"><summary><code>warning: ... CRLF will be replaced by LF</code> when saving answers (Windows)</summary><div>
+        <details class="faq" data-os="windows"><summary><code>warning: ... CRLF will be replaced by LF</code> when saving answers</summary><div>
           <p>Harmless. Windows and Git write line endings differently, and Git converts them for you.</p>
         </div></details>
         <details class="faq"><summary><code>error: remote upstream already exists</code></summary><div>
           <p>Harmless: the link to the official course is already set up. Carry on with the next line.</p>
         </div></details>
         <details class="faq"><summary><code>nothing to commit, working tree clean</code> or <code>no changes added to commit</code></summary><div>
-          <p>There is nothing new to save: you have not changed any <code>answers.py</code> since your last commit, or you have not saved the file in VS Code yet (<kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd>).</p>
+          <p>There is nothing new to save: you have not changed any <code>answers.py</code> since your last commit, or you have not saved the file in VS Code yet (<kbd data-os="windows linux">Ctrl</kbd><kbd data-os="mac">Cmd</kbd> + <kbd>S</kbd>).</p>
         </div></details>
         <details class="faq"><summary>"element 0 of tensors does not require grad"</summary><div>
           <p>An earlier module in the same session switched gradients off. Restart the kernel and run only the current module's cells.</p>
@@ -825,7 +827,8 @@ git push</pre></div>
       prep: "A short primer on einops and einsum helps, because this is the first module." },
     { n: 2, title: "[1.1] Transformer from Scratch", laptop: "Slow for training", colab: "Free", colabTier: "free", vast: "a", keys: "None",
       detail: "The training section needs a GPU: about 5 minutes on a 16 GB card (6.6 GB used) against about 3 hours on a laptop CPU. Free Colab is enough; or rent the AISM ARENA 16GB template for that section. Downloads about 600 MB.",
-      prep: "On Windows and macOS change num_proc=min(8, os.cpu_count()) to num_proc=None. Training curves draw inside the notebook: no Weights & Biases account needed." },
+      prep: "Training curves draw inside the notebook: no Weights & Biases account needed.",
+      prepOS: { windows: "Change num_proc=min(8, os.cpu_count()) to num_proc=None.", mac: "Change num_proc=min(8, os.cpu_count()) to num_proc=None." } },
     { n: 3, title: "[1.2] Intro to Mech Interp", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "None",
       detail: "Small models; about 3 minutes on a laptop CPU, 6.2 GB on a GPU. Downloads about 740 MB.",
       prep: "Start with a fresh kernel." },
@@ -882,6 +885,7 @@ git push</pre></div>
     if (p.indexOf("mac") !== -1 || p.indexOf("iphone") !== -1 || p.indexOf("ipad") !== -1) return "mac";
     return "linux";
   }
+  let currentWeek = 0;
   function setOS(os) {
     document.body.setAttribute("data-os", os);
     document.querySelectorAll("[data-set-os]").forEach(function (b) {
@@ -890,6 +894,7 @@ git push</pre></div>
     const label = { windows: "Windows", mac: "macOS", linux: "Linux" }[os];
     document.querySelectorAll(".os-now").forEach(function (n) { n.textContent = label; });
     store("os", os);
+    if (currentWeek) showWeek(currentWeek);
   }
   document.querySelectorAll("[data-set-os]").forEach(function (b) {
     b.addEventListener("click", function () { setOS(b.getAttribute("data-set-os")); });
@@ -920,7 +925,9 @@ git push</pre></div>
   const weeksBox = document.getElementById("weeks"), card = document.getElementById("week-card");
   function vastText(w) { const t = tplById(w.vast); return t ? t.name + " template (" + t.size + ")" : "Not needed"; }
   function showWeek(n) {
-    const w = WEEKS[n - 1];
+    const w = WEEKS[n - 1], os = document.body.getAttribute("data-os");
+    const prep = (w.prepOS && w.prepOS[os] ? w.prepOS[os] + " " : "") + w.prep;
+    currentWeek = n;
     weeksBox.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.value) === n)); });
     card.textContent = "";
     card.appendChild(el("div", {}, [el("span", { "class": "eyebrow", text: "Week " + w.n }), el("h3", { text: w.title })]));
@@ -932,7 +939,7 @@ git push</pre></div>
       el("dt", { text: "Vast.ai" }), vastDd,
       el("dt", { text: "Keys" }), el("dd", { text: w.keys }),
       el("dt", { text: "Details" }), el("dd", { text: w.detail }),
-      el("dt", { text: "Before you start" }), el("dd", { text: w.prep })
+      el("dt", { text: "Before you start" }), el("dd", { text: prep })
     ]);
     card.appendChild(dl);
     store("week", String(n));
@@ -969,7 +976,7 @@ git push</pre></div>
       function fallback() {
         const range = document.createRange(); range.selectNodeContents(pre);
         const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
-        btn.textContent = "Selected: press Ctrl/Cmd+C"; setTimeout(function () { btn.textContent = "Copy"; }, 2600);
+        btn.textContent = "Selected: press " + (document.body.getAttribute("data-os") === "mac" ? "Cmd" : "Ctrl") + "+C"; setTimeout(function () { btn.textContent = "Copy"; }, 2600);
       }
       try {
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(ok, fallback); else fallback();
@@ -1037,16 +1044,18 @@ git push</pre></div>
   const faqs = Array.prototype.slice.call(document.querySelectorAll("#faq-list details")), faqCount = document.getElementById("faq-count");
   document.getElementById("faq-search").addEventListener("input", function (e) {
     const words = e.target.value.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = faqs.map(function (d) {
+    const os = document.body.getAttribute("data-os");
+    const mine = faqs.map(function (d) { const o = d.getAttribute("data-os"); return !o || o.split(" ").indexOf(os) !== -1; });
+    const hits = faqs.map(function (d, i) {
       const text = d.textContent.toLowerCase();
-      return words.every(function (w) { return text.indexOf(w) !== -1; });
+      return mine[i] && words.every(function (w) { return text.indexOf(w) !== -1; });
     });
     const shown = hits.filter(Boolean).length;
     faqs.forEach(function (d, i) {
       d.hidden = !hits[i];
       d.open = hits[i] && words.length > 0 && shown <= 3;
     });
-    faqCount.textContent = words.length ? shown + " of " + faqs.length + " entries match" : "";
+    faqCount.textContent = words.length ? shown + " of " + mine.filter(Boolean).length + " entries match" : "";
   });
 
   /* ---- section navigation ---- */
