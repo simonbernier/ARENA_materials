@@ -548,9 +548,10 @@ code .env</pre></div>
 
       <ol class="steps">
         <li><div>
-          <h3>Create an account and add credit</h3>
-          <p>Sign up at <a href="https://cloud.vast.ai" target="_blank" rel="noopener noreferrer">cloud.vast.ai</a> and add credit under <b>Billing</b>. $10 covers a first week comfortably. You only pay while a machine exists.</p>
-          <p>The account holds your money, so protect it: use a password you use nowhere else, switch on two-factor authentication in your account settings (under <b>Account Security</b>), and leave <b>autobilling</b> off. With autobilling off, a forgotten machine can never cost more than the credit you added.</p>
+          <h3>Create an account and join the course team</h3>
+          <p>Sign up at <a href="https://cloud.vast.ai" target="_blank" rel="noopener noreferrer">cloud.vast.ai</a> with the email address your instructor has for you. Your instructor then sends an invitation to that address: click the link in it to join the course's team. The team pays for the machines, so you add no credit of your own.</p>
+          <p>At the top left of the Vast.ai page, open the account switcher and choose the course's team. Rent only while it shows the team's name: your personal account has no credit.</p>
+          <p class="hint">Your account can spend the course's credit, so protect it: use a password you use nowhere else, and switch on two-factor authentication in your account settings (under <b>Account Security</b>).</p>
         </div></li>
         <li><div>
           <h3>Create an SSH key and give Vast the public half, before you rent</h3>
@@ -560,7 +561,7 @@ cat ~/.ssh/arena_key.pub</pre></div>
           <div class="code" data-os="mac linux"><span class="where">Terminal</span><pre>mkdir -p ~/.ssh && chmod 700 ~/.ssh
 ssh-keygen -t ed25519 -f ~/.ssh/arena_key -C arena
 cat ~/.ssh/arena_key.pub</pre></div>
-          <p>The last command prints one long line starting with <code>ssh-ed25519</code>. Copy the whole line, open <a href="https://cloud.vast.ai/manage-keys/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/manage-keys</a>, and add it as a new SSH key. Vast copies account keys onto a machine only when the machine is created: add the key first, then rent.</p>
+          <p>The last command prints one long line starting with <code>ssh-ed25519</code>. Copy the whole line, open <a href="https://cloud.vast.ai/manage-keys/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/manage-keys</a>, and add it as a new SSH key. The key belongs to your own account, and Vast uses it for the machines you rent in the team. Vast copies keys onto a machine only when the machine is created: add the key first, then rent.</p>
           <p class="hint">Only the <code>.pub</code> line is ever shared. Never send or upload <code>arena_key</code> itself: whoever has that file can open your rented machines.</p>
         </div></li>
         <li><div>
@@ -571,7 +572,7 @@ cat ~/.ssh/arena_key.pub</pre></div>
         <li><div>
           <h3>Rent a machine from the template</h3>
           <ul>
-            <li>Sign in to Vast first, then open the template for your week (above). Vast's search page opens with the template's name at the top and its filters applied. If it says "No template selected", you opened the link before signing in: open it again.</li>
+            <li>Sign in to Vast first, check that the switcher at the top left shows the course's team, then open the template for your week (above). Vast's search page opens with the template's name at the top and its filters applied. If it says "No template selected", you opened the link before signing in: open it again.</li>
             <li>Sort by price and pick a cheap offer. Skip any named <b>CMP 170HX</b> or <b>A16</b>: they are cut-down cards the template cannot hide. Check the offer's <b>CUDA</b> number reads 13.0 or more.</li>
             <li>Choose <b>Rent</b>, then open <b>Instances</b> and wait for the status to read <b>Running</b> (a few minutes while the image downloads).</li>
           </ul>
@@ -623,7 +624,7 @@ git push</pre></div>
           <div class="scroll"><table>
             <thead><tr><th>Button on Vast.ai</th><th>What happens</th><th>Use it when</th></tr></thead>
             <tbody>
-              <tr><td><b>Stop</b></td><td>GPU charges end. Files are kept and you pay a small storage fee. The GPU may be rented by someone else when you come back.</td><td>You will continue within a day or two</td></tr>
+              <tr><td><b>Stop</b></td><td>GPU charges end. Files are kept and the team pays a small storage fee. The GPU may be rented by someone else when you come back.</td><td>You will continue within a day or two</td></tr>
               <tr><td><b>Destroy</b></td><td>All charges end. Everything on the machine is deleted.</td><td>You have finished the week and pushed your work</td></tr>
             </tbody>
           </table></div>
@@ -632,7 +633,7 @@ git push</pre></div>
 
       <div class="note bad">
         <b>A running machine bills by the hour, whether or not you are using it.</b>
-        <span>Closing VS Code does not stop it. Check the Instances page before you walk away.</span>
+        <span>It spends the course's shared credit, and closing VS Code does not stop it. Check the Instances page before you walk away. That page lists the machines of everyone in the team: stop or destroy only the one you rented.</span>
       </div>
       <div class="note warn">
         <b>A rented machine is someone else's computer.</b>
@@ -711,6 +712,9 @@ git push</pre></div>
         </div></details>
         <details class="faq"><summary>Connection timed out, or "Could not establish connection" to the rented machine</summary><div>
           <p>The machine is stopped, still starting, or its address changed. Check that it reads Running on the Instances page, copy the ssh command again, and update <code>HostName</code> and <code>Port</code> in your SSH config (section 5, step 5).</p>
+        </div></details>
+        <details class="faq"><summary>Vast.ai asks me to add credit, or says my balance is too low to rent</summary><div>
+          <p>You are in your personal account, which has no credit. Open the switcher at the top left, choose the course's team, and open the template again. If the team itself has run out of credit, tell your instructor.</p>
         </div></details>
         <details class="faq"><summary>No offers appear when I open a template</summary><div>
           <p>Every suitable machine is rented right now. Try again in an hour, or open the next template up: its cards are bigger and cost more per hour, but they run everything the smaller one does.</p>
