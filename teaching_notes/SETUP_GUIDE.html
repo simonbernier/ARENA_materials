@@ -451,16 +451,18 @@ git push
 
       <ol class="steps">
         <li><div>
-          <h3>Get your OpenRouter key from the course team</h3>
-          <ul>
-            <li>Your instructor gives you a personal key that starts with <code>sk-or-</code>. You put it in your <code>.env</code> in step 3.</li>
-            <li>The key spends the course's money: keep it to yourself, and keep sample counts small while you experiment. If calls start failing with error 402, the course's team account has run out of credit: tell your instructor as soon as possible so they can refill it.</li>
-          </ul>
+          <h3>Create <code>ARENA_materials/.env</code></h3>
+          <p>All your keys live in one file, <code>.env</code>, in the top folder of the course. Every module's setup cell reads it from there, whichever chapter you are in. The course ships a template for it, <code>.env.example</code>: copy it and open the copy. (<code>-n</code> means an existing <code>.env</code> is never overwritten, so this is safe to run again.)</p>
+          <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>cp -n .env.example .env
+code .env</pre></div>
+          <p>Each key has a line that starts with <code># </code>. To fill one in, delete the <code># </code> and replace the dummy value with your key, with no quotes and no spaces: <code># HF_TOKEN=hf_...</code> becomes <code>HF_TOKEN=hf_</code> followed by your token. Leave the lines of keys you do not have as they are. No Weights &amp; Biases account? Add a line <code>WANDB_MODE=offline</code>. Keep the file open for the next two steps, and save with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd> after each.</p>
+          <p class="hint">If you skip this step, the first module that needs a key creates <code>.env</code> from the same template and tells you which key is missing.</p>
         </div></li>
         <li><div>
           <h3>Create a Hugging Face token and accept the licences</h3>
           <ul>
             <li>Sign up at <a href="https://huggingface.co" target="_blank" rel="noopener noreferrer">huggingface.co</a>, then open <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener noreferrer">Settings &gt; Access Tokens</a> and create a token of type <b>Read</b>. It starts with <code>hf_</code>.</li>
+            <li>Put it on the <code>HF_TOKEN</code> line of your <code>.env</code>, as in step 1, and save.</li>
             <li>Open each model page below while signed in and accept its terms. <b>Do this a week early:</b> Meta's approval can take from hours to days.</li>
           </ul>
           <div class="scroll"><table>
@@ -473,12 +475,11 @@ git push
           </table></div>
         </div></li>
         <li><div>
-          <h3>Put the keys in <code>ARENA_materials/.env</code></h3>
-          <p>All your keys live in one file, <code>.env</code>, in the top folder of the course. Every module's setup cell reads it from there, whichever chapter you are in. The course ships a template for it, <code>.env.example</code>: copy it and open the copy. (<code>-n</code> means an existing <code>.env</code> is never overwritten, so this is safe to run again.)</p>
-          <div class="code"><span class="where">Terminal, inside ARENA_materials</span><pre>cp -n .env.example .env
-code .env</pre></div>
-          <p>For each key you have, delete the <code># </code> at the start of its line and replace the dummy value with your key, with no quotes and no spaces. For example <code># OPENROUTER_API_KEY=sk-or-v1-...</code> becomes <code>OPENROUTER_API_KEY=sk-or-v1-</code> followed by your key. Leave the lines of keys you do not have as they are. No Weights &amp; Biases account? Add a line <code>WANDB_MODE=offline</code>. Save with <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd>.</p>
-          <p class="hint">If you skip this step, the first module that needs a key creates <code>.env</code> from the same template and tells you which key is missing.</p>
+          <h3>Get your OpenRouter key from the course team</h3>
+          <ul>
+            <li>Your instructor gives you a personal key that starts with <code>sk-or-</code>. Put it on the <code>OPENROUTER_API_KEY</code> line of your <code>.env</code>, as in step 1, and save.</li>
+            <li>The key spends the course's money: keep it to yourself, and keep sample counts small while you experiment. If calls start failing with error 402, the course's team account has run out of credit: tell your instructor as soon as possible so they can refill it.</li>
+          </ul>
         </div></li>
         <li><div>
           <h3>Check that the keys load</h3>
