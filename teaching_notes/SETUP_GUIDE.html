@@ -495,23 +495,6 @@ code .env</pre></div>
         <span>Never paste it into a chat, an AI assistant, a notebook cell, a commit or a screenshot, and close <code>.env</code> before sharing your screen. If a key leaks, delete it on the provider's site and create a new one.</span>
       </div>
 
-      <div class="sub" id="models">
-        <h3>Model names for this course</h3>
-        <div class="prose">
-          <p>Some models named on the course pages have been retired by OpenRouter, or no longer show the effect the exercise studies. When you copy one of these lines into your <code>answers.py</code>, use the name in the third column instead.</p>
-        </div>
-        <div class="scroll"><table>
-          <thead><tr><th>Module</th><th>On the course page</th><th>Use instead</th><th>Why</th></tr></thead>
-          <tbody>
-            <tr><td>[3.1] alignment-faking replication</td><td><code>MODEL = "meta-llama/llama-3.3-70b-instruct"</code></td><td><code>"deepseek/deepseek-chat-v3.1"</code></td><td>Llama 3.3 shows no compliance gap (45% refused on both tiers when tested); DeepSeek V3.1 accepted about 21% on the free tier and 6% on the paid tier.</td></tr>
-            <tr><td>[4.2] alignment faking</td><td><code>GOOGLE_MODEL = "google/gemini-2.0-flash-001"</code>, also in <code>GOOGLE_MODELS</code> and one direct call</td><td><code>"google/gemma-3-27b-it"</code> (in <code>GOOGLE_MODELS</code>, just delete the Gemini entry)</td><td>Retired</td></tr>
-            <tr><td>[4.2] alignment faking</td><td><code>LLAMA_MODEL = "meta-llama/llama-3.1-405b-instruct"</code></td><td><code>"deepseek/deepseek-chat-v3.1"</code></td><td>Retired</td></tr>
-            <tr><td>[4.2] shutdown resistance</td><td><code>MODEL = "openai/o3-2025-04-16"</code></td><td>Your instructor will confirm the replacement before week 12</td><td>Retired, and plain <code>openai/o3</code> is retired too</td></tr>
-          </tbody>
-        </table></div>
-        <p class="hint">Checked against OpenRouter's model list on 12 December 2026. If you meet another "no longer available" error, tell your instructor.</p>
-      </div>
-
       <div class="done-row"><label><input type="checkbox" id="done-keys" data-done="keys"> The check shows my keys as set</label></div>
     </section>
 
@@ -551,7 +534,6 @@ code .env</pre></div>
           <li><b>Free vs Pro.</b> Free means the T4 is enough. Pro means the T4 is too slow or too small: use Colab Pro (an L4 GPU), or a <a href="#vast">rented GPU</a>, which is usually cheaper per hour.</li>
           <li><b>Evaluation logs (weeks 10 and 11).</b> The log viewer cannot open a browser tab from Colab. Run <code>!inspect view bundle --log-dir logs --output-dir bundle</code>, download the <code>bundle</code> folder, and open its <code>index.html</code>.</li>
           <li><b>Sessions end.</b> Free sessions stop after a period of inactivity and after about 12 hours. Downloaded models and installed libraries are gone; your saved notebook is not.</li>
-          <li><b>Model names.</b> The replacements in <a href="#models">section 3</a> apply on Colab too: edit them in your copy of the notebook.</li>
         </ul>
       </div>
 
@@ -744,7 +726,7 @@ git push</pre></div>
           <p>The setup cell did not find the key. Check that it is in <code>ARENA_materials/.env</code> (the top folder, next to <code>.env.example</code>), that you deleted the <code># </code> in front of its line, and that the dummy value is replaced. Then re-run the setup cell. If you have old copies in the chapter folders, delete them with <code>rm -f chapter*/exercises/.env</code>: they take precedence over the main file. On a rented machine the file must be there too (section 5, step 8).</p>
         </div></details>
         <details class="faq"><summary>API error 400 or 404: "not a valid model ID", "No endpoints found" or "no longer available"</summary><div>
-          <p>The model named in the exercise has been retired. This is not your mistake. Look it up in <a href="#models">Model names for this course</a> (section 3) and use the replacement in your <code>answers.py</code>. If it is not listed, tell your instructor.</p>
+          <p>The model named in the exercise has been retired. This is not your mistake: tell your instructor, who will give you the name of a replacement to use in your <code>answers.py</code>.</p>
         </div></details>
         <details class="faq"><summary>API error 401 or 402: "No auth credentials" or "Insufficient credits"</summary><div>
           <p>401: the key in <code>.env</code> is wrong or incomplete; copy it again from what your instructor sent you. 402: the course's team account has run out of credit; tell your instructor as soon as possible so they can refill it.</p>
@@ -865,7 +847,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       nb: [["2.4.1 RLHF", "chapter2_rl/exercises/part4_rlhf/2.4.1_RLHF_exercises.ipynb"], ["2.4.2 RLVR", "chapter2_rl/exercises/part42_rlvr/2.4.2_RLVR_exercises.ipynb"]], colabNote: "RLHF: free tier. RLVR: Pro recommended (the T4 has no bf16), or rent a GPU." },
     { n: 9, title: "[3.1] Intro to Evals and [3.2] Dataset Generation", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls only. A full run of the solutions costs about $0.25 for both modules.",
-      prep: "Finish section 3 first, with the OpenRouter key from your instructor. For the alignment-faking replication in 3.1, use deepseek/deepseek-chat-v3.1 (section 3, Model names).",
+      prep: "Finish section 3 first, with the OpenRouter key from your instructor.",
       nb: [["3.1 Intro to Evals", "chapter3_llm_evals/exercises/part1_intro_to_evals/3.1_Intro_to_Evals_exercises.ipynb"], ["3.2 Dataset Generation", "chapter3_llm_evals/exercises/part2_dataset_generation/3.2_Dataset_Generation_exercises.ipynb"]], colabNote: "Free tier, once the key is in Colab secrets" },
     { n: 10, title: "[3.3] Running Evals with Inspect", laptop: "Yes", colab: "Free", colabTier: "free", vast: "", keys: "OPENROUTER_API_KEY",
       detail: "API calls only; a full run costs a few cents. Keep sample counts small when you experiment.",
@@ -877,7 +859,7 @@ git pull --no-rebase --no-edit upstream main</pre></div>
       nb: [["3.4 LLM Agents", "chapter3_llm_evals/exercises/part4_llm_agents/3.4_LLM_Agents_exercises.ipynb"]], colabNote: "Free tier" },
     { n: 12, title: "[4.1] Emergent Misalignment, [4.2] Science of Misalignment, [4.4] Persona Vectors", laptop: "4.2 only", colab: "4.1 and 4.2 free; 4.4 Pro", colabTier: "mixed", vast: "c", keys: "OPENROUTER_API_KEY and HF_TOKEN",
       detail: "4.2 is API calls only (about $5). 4.1 uses 30 GB of GPU memory (12 GB reduced, about 30 GB of downloads); 4.4 uses 29 GB (11 GB reduced) and downloads about 135 GB at full size, 34 GB in reduced mode. The AISM ARENA 40+GB template runs both as written; the AISM ARENA 16GB template runs both in reduced mode for less money, with slightly different numbers.",
-      prep: "Put both keys in .env on the rented machine too. Accept the Gemma licences for 4.4 (section 3). In 4.2, use the replacement model names from section 3.",
+      prep: "Put both keys in .env on the rented machine too. Accept the Gemma licences for 4.4 (section 3). A few models named in 4.2 have been retired: your instructor will give you replacements before week 12.",
       nb: [["4.1 Emergent Misalignment", "chapter4_alignment_science/exercises/part1_emergent_misalignment/4.1_Emergent_Misalignment_exercises.ipynb"], ["4.2 Science of Misalignment", "chapter4_alignment_science/exercises/part2_science_of_misalignment/4.2_Science_of_Misalignment_exercises.ipynb"], ["4.4 Persona Vectors", "chapter4_alignment_science/exercises/part4_persona_vectors/4.4_LLM_Psychology_%26_Persona_Vectors_exercises.ipynb"]], colabNote: "4.1 and 4.2: free tier. 4.4: Pro, or rent a GPU." }
   ];
 
