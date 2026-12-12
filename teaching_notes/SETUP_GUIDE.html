@@ -615,12 +615,12 @@ cat ~/.ssh/arena_key.pub</pre></div>
             <input id="ssh-paste" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="ssh -p 41212 root@188.241.30.201 -L 8080:localhost:8080">
             <small id="ssh-status">Using an example address until you paste yours.</small>
           </div>
-          <p>In VS Code press <kbd>F1</kbd>, run <b>Remote-SSH: Open SSH Configuration File</b>, pick the first file offered, and add this block. Each new machine has a new address and port, so update those two lines every time you rent.</p>
+          <p>In VS Code press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> to open the Command Palette, run <b>Remote-SSH: Open SSH Configuration File</b>, pick the first file offered, and add this block. Each new machine has a new address and port, so update those two lines every time you rent.</p>
           <div class="code"><span class="where">~/.ssh/config</span><pre id="ssh-config"></pre></div>
         </div></li>
         <li><div>
           <h3>Connect</h3>
-          <p>Press <kbd>F1</kbd>, run <b>Remote-SSH: Connect to Host</b>, choose <b>arena</b>. A new window opens. Answer <b>Linux</b> if asked for the platform and <b>Continue</b> if asked about the fingerprint. The bottom-left corner shows <code>SSH: arena</code> when you are in.</p>
+          <p>Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run <b>Remote-SSH: Connect to Host</b>, choose <b>arena</b>. A new window opens. Answer <b>Linux</b> if asked for the platform and <b>Continue</b> if asked about the fingerprint. The bottom-left corner shows <code>SSH: arena</code> when you are in.</p>
         </div></li>
         <li><div>
           <h3>Install the course on the rented machine</h3>
@@ -717,7 +717,7 @@ git push</pre></div>
           <p>Your <code>answers.py</code> is outside <code>ARENA_materials</code>, so the setup cell did not find the course folder and fetched the chapter instead. Move the file into the module's folder, next to <code>solutions.py</code>, delete the downloaded copy, and restart the kernel.</p>
         </div></details>
         <details class="faq"><summary>VS Code does not offer the <b>arena-env</b> kernel</summary><div>
-          <p>Press <kbd>F1</kbd>, run <b>Python: Select Interpreter</b>, and choose the entry with <code>ARENA_materials/.venv</code> in its path. If it is missing, press <kbd>F1</kbd> and run <b>Developer: Reload Window</b>. On a rented machine, make sure the Python and Jupyter extensions are installed on the remote side.</p>
+          <p>Press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>, run <b>Python: Select Interpreter</b>, and choose the entry with <code>ARENA_materials/.venv</code> in its path. If it is missing, press <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> and run <b>Developer: Reload Window</b>. On a rented machine, make sure the Python and Jupyter extensions are installed on the remote side.</p>
         </div></details>
         <details class="faq"><summary><code>Permission denied (publickey)</code> when connecting to Vast.ai</summary><div>
           <ul><li>The key was added to Vast after the machine was created. Account keys reach only new machines: destroy it and rent again, or add the key through the instance card's SSH settings.</li><li>The <code>IdentityFile</code> line in your SSH config does not point at <code>arena_key</code>.</li><li>You pasted the private key into Vast. It needs the <code>.pub</code> line.</li></ul>
