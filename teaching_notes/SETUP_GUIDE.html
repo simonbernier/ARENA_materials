@@ -550,7 +550,6 @@ code .env</pre></div>
         <li><div>
           <h3>Create an account and join the course team</h3>
           <p>Sign up at <a href="https://cloud.vast.ai" target="_blank" rel="noopener noreferrer">cloud.vast.ai</a> with the email address your instructor has for you. Your instructor then sends an invitation to that address: click the link in it to join the course's team. The team pays for the machines, so you add no credit of your own.</p>
-          <p>At the top left of the Vast.ai page, open the account switcher and choose the course's team.</p>
           <p class="hint">Your account can spend the course's credit, so protect it: use a password you use nowhere else, and switch on two-factor authentication in your account settings (under <b>Account Security</b>).</p>
         </div></li>
         <li><div>
@@ -561,8 +560,9 @@ cat ~/.ssh/arena_key.pub</pre></div>
           <div class="code" data-os="mac linux"><span class="where">Terminal</span><pre>mkdir -p ~/.ssh && chmod 700 ~/.ssh
 ssh-keygen -t ed25519 -f ~/.ssh/arena_key -C arena
 cat ~/.ssh/arena_key.pub</pre></div>
-          <p>The last command prints one long line starting with <code>ssh-ed25519</code>. Copy the whole line, open <a href="https://cloud.vast.ai/manage-keys/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/manage-keys</a>, and add it as a new SSH key. The key belongs to your own account, and Vast uses it for the machines you rent in the team. Vast copies keys onto a machine only when the machine is created: add the key first, then rent.</p>
+          <p>The last command prints one long line starting with <code>ssh-ed25519</code>. Copy the whole line, open <a href="https://cloud.vast.ai/manage-keys/" target="_blank" rel="noopener noreferrer">cloud.vast.ai/manage-keys</a>, and add it as a new SSH key. Do this while the switcher at the top left of the Vast.ai page still shows your own account: a key can only be added there, and Vast uses it for the machines you rent in the team. Vast copies keys onto a machine only when the machine is created: add the key first, then rent.</p>
           <p class="hint">Only the <code>.pub</code> line is ever shared. Never send or upload <code>arena_key</code> itself: whoever has that file can open your rented machines.</p>
+          <p>Once the key is added, open the account switcher at the top left and choose the course's team.</p>
         </div></li>
         <li><div>
           <h3>Bring your fork up to date</h3>
