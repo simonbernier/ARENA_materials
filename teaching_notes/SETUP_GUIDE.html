@@ -454,7 +454,7 @@ git push
           <h3>Get your OpenRouter key from the course team</h3>
           <ul>
             <li>Your instructor gives you a personal key that starts with <code>sk-or-</code>. You put it in your <code>.env</code> in step 3.</li>
-            <li>The key spends the course's money: keep it to yourself, and keep sample counts small while you experiment. The team sets a spending limit on each key; if calls start failing with error 402, tell your instructor rather than creating a key of your own.</li>
+            <li>The key spends the course's money: keep it to yourself, and keep sample counts small while you experiment. If calls start failing with error 402, the course's team account has run out of credit: tell your instructor as soon as possible so they can refill it.</li>
           </ul>
         </div></li>
         <li><div>
@@ -746,7 +746,7 @@ git push</pre></div>
           <p>The model named in the exercise has been retired. This is not your mistake. Look it up in <a href="#models">Model names for this course</a> (section 3) and use the replacement in your <code>answers.py</code>. If it is not listed, tell your instructor.</p>
         </div></details>
         <details class="faq"><summary>API error 401 or 402: "No auth credentials" or "Insufficient credits"</summary><div>
-          <p>401: the key in <code>.env</code> is wrong or incomplete; copy it again from what your instructor sent you. 402: your key's spending limit is used up; tell your instructor.</p>
+          <p>401: the key in <code>.env</code> is wrong or incomplete; copy it again from what your instructor sent you. 402: the course's team account has run out of credit; tell your instructor as soon as possible so they can refill it.</p>
         </div></details>
         <details class="faq"><summary>"Please reduce the length of the input" and "Task interrupted" (week 11, Wikipedia agent)</summary><div>
           <p>The agent read so many long pages that its conversation outgrew the model's limit, so Inspect stopped that run. Agent runs differ each time: run the cell again. If it keeps happening, lower <code>message_limit</code> in that task, for example from 80 to 40.</p>
